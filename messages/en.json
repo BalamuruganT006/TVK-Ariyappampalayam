@@ -1,0 +1,337 @@
+{
+  "meta": {
+    "title": "Ward Complaint Centre",
+    "description": "Official system to file and track civic complaints for the Arisipalayam ward."
+  },
+  "header": {
+    "brand": "Ward Redressal",
+    "tagline": "Arisipalayam",
+    "nav": {
+      "home": "Home",
+      "file": "File a complaint",
+      "track": "Track status",
+      "wards": "Ward contacts",
+      "login": "Admin login"
+    }
+  },
+  "common": {
+    "languageName": "தமிழ்",
+    "languageLabel": "Language",
+    "required": "Required",
+    "back": "Back",
+    "submit": "Submit",
+    "loading": "Working...",
+    "error": "Something went wrong. Please try again.",
+    "skipToForm": "Skip to form",
+    "notFound": "Page not found",
+    "notFoundDesc": "The page you are looking for does not exist.",
+    "backHome": "Go home"
+  },
+  "home": {
+    "eyebrow": "Citizen service",
+    "heroTitle": "Your complaint, our responsibility",
+    "heroBody": "File your ward's civic issues with a 48-hour resolution target.",
+    "fileCta": "File a complaint",
+    "fileCtaDesc": "Start a new complaint",
+    "trackCta": "Track a complaint",
+    "trackCtaDesc": "Check status by ticket number",
+    "phoneHint": "Reference number and expected resolution date",
+    "slaTitle": "Three-step process",
+    "sla1Title": "File",
+    "sla1Desc": "Add your name, phone, category and photos.",
+    "sla2Title": "Resolve",
+    "sla2Desc": "The ward office acts within 48 hours.",
+    "sla3Title": "Closed",
+    "sla3Desc": "Complaint closes with a proof photo.",
+    "howWorks": "How it works",
+    "privacyNote": "Your phone number is never shown on the public track page."
+  },
+  "categories": {
+    "label": "Complaint category",
+    "select": "-- Select a complaint category --",
+    "garbage": "Garbage",
+    "water": "Water supply",
+    "street_light": "Street light",
+    "road": "Roads",
+    "drainage": "Drainage",
+    "electricity": "Electricity",
+    "other": "Other"
+  },
+  "status": {
+    "NEW": "New",
+    "ASSIGNED": "Assigned",
+    "IN_PROGRESS": "In progress",
+    "RESOLVED": "Resolved",
+    "CLOSED": "Closed",
+    "REJECTED": "Rejected"
+  },
+  "action": {
+    "filed": "Complaint filed",
+    "assigned": "Assigned",
+    "in_progress": "Action started",
+    "resolved": "Resolved",
+    "closed": "Closed",
+    "rejected": "Rejected",
+    "escalated": "Escalated",
+    "reopened": "Reopened",
+    "merged": "Merged",
+    "proof_added": "Proof photo added"
+  },
+  "file": {
+    "eyebrow": "New complaint",
+    "title": "File a complaint",
+    "subtitle": "Fill in the details below. * marks required fields.",
+    "name": "Name",
+    "namePlaceholder": "Your name",
+    "phone": "Phone number",
+    "phonePlaceholder": "10-digit number",
+    "phoneHint": "Used for contact and complaint tracking",
+    "wardAuto": "Ward auto-detected",
+    "wardLabel": "Ward",
+    "wardHint": "If your ward is not detected, pick it from the list.",
+    "detect": "Detect location",
+    "detecting": "Detecting...",
+    "detectFailed": "Could not detect location. Pick manually.",
+    "description": "Problem description",
+    "descriptionPlaceholder": "Describe with a full address",
+    "descriptionHint": "At least 15 characters",
+    "photos": "Photos",
+    "photosHint": "1 to 3 photos, compressed automatically.",
+    "photosAdd": "Add photos",
+    "locationOptional": "Location (optional)",
+    "latLong": "Latitude, Longitude",
+    "submit": "Submit complaint",
+    "validating": "Validating...",
+    "errors": {
+      "name": "Please enter your name",
+      "phoneInvalid": "Enter a valid 10-digit number",
+      "wardRequired": "Select a ward",
+      "categoryRequired": "Select a complaint category",
+      "descriptionTooShort": "Description must be at least 15 characters",
+      "descriptionTooLong": "Description must be under 2000 characters",
+      "photoRequired": "At least one photo is required",
+      "photoLimit": "Maximum 3 photos",
+      "rateLimited": "Maximum 3 complaints per 24 hours"
+    }
+  },
+  "success": {
+    "eyebrow": "Received",
+    "title": "Complaint filed!",
+    "ticketLabel": "Your ticket number",
+    "dueLabel": "Expected resolution",
+    "smsNote": "Save your ticket number to track this complaint",
+    "trackCta": "Track complaint",
+    "newCta": "File another complaint"
+  },
+  "track": {
+    "eyebrow": "Track status",
+    "title": "Track a complaint",
+    "subtitle": "Enter your ticket number or phone number.",
+    "ticket": "Ticket number",
+    "ticketPlaceholder": "e.g. W-2026-000123",
+    "or": "or",
+    "phone": "Phone number",
+    "submit": "Find complaint",
+    "notFound": "No complaint found for this reference.",
+    "category": "Category",
+    "ward": "Ward",
+    "filedOn": "Filed on",
+    "due": "Due by",
+    "timeline": "Activity",
+    "description": "Description",
+    "proofHint": "Resolution photo",
+    "overdue": "Overdue"
+  },
+  "wards": {
+    "eyebrow": "Ward contacts",
+    "title": "Ward contact centre",
+    "subtitle": "Contact details for your ward in-charge.",
+    "wardNumber": "Ward",
+    "wardName": "Name",
+    "incharge": "In-charge",
+    "phone": "Phone",
+    "call": "Call",
+    "none": "In-charge details are not updated yet."
+  },
+  "footer": {
+    "operatedBy": "This site is operated by Arisipalayam ward volunteers.",
+    "notAffiliated": "Not a government body, not an election body. A civic complaint tracking service.",
+    "privacy": "Privacy",
+    "adminLogin": "Ward admin login",
+    "superAdminLogin": "Super admin login",
+    "sla": "SLA: 48 hours from filing.",
+    "disclaimer": "No political party logo, flag or leader photos are used on this site."
+  },
+  "privacy": {
+    "title": "Privacy notice",
+    "body": "We collect your name, phone and location to file a complaint. These are visible only to the ward in-charge and administrators. Phone numbers are never shown on the public track page. Closed complaints are retained for 12 months and then deleted.",
+    "back": "Back home"
+  },
+  "dev": {
+    "banner": "Development mode: SMS and database are not connected. This flow is simulated."
+  },
+  "admin": {
+    "login": {
+      "title": "Ward Admin Login",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "submitBtn": "Sign in",
+      "loggingIn": "Signing in...",
+      "error": "Invalid email or password.",
+      "unauthorizedError": "This account does not have ward admin access.",
+      "accessNote": "Ward admin access only — not the public site.",
+      "superAdminLink": {
+        "prefix": "Need super admin access? ",
+        "label": "Sign in as Super Admin"
+      }
+    },
+    "nav": {
+      "dashboard": "Dashboard",
+      "complaints": "Complaints",
+      "signOut": "Sign out",
+      "backToPublic": "Public site"
+    },
+    "dashboard": {
+      "title": "Ward Dashboard",
+      "newCount": "New",
+      "inProgressCount": "In progress",
+      "overdueCount": "Overdue",
+      "resolvedToday": "Resolved today",
+      "viewAll": "View all complaints"
+    },
+    "complaints": {
+      "title": "Complaints",
+      "filterAll": "All",
+      "noResults": "No complaints found.",
+      "ticket": "Ticket",
+      "citizen": "Citizen",
+      "filed": "Filed",
+      "due": "Due",
+      "overdueLabel": "Overdue",
+      "viewDetails": "View details"
+    },
+    "detail": {
+      "title": "Complaint detail",
+      "back": "Back",
+      "citizenInfo": "Citizen info",
+      "name": "Name",
+      "phone": "Phone",
+      "location": "Location",
+      "viewMap": "View on map",
+      "description": "Description",
+      "photos": "Photos",
+      "proofPhotos": "Resolution photos",
+      "uploadProof": "Upload resolution photo",
+      "proofRequired": "A resolution photo is required",
+      "timeline": "Activity timeline",
+      "actions": "Actions",
+      "accept": "Accept (ASSIGNED)",
+      "startWork": "Start work (IN_PROGRESS)",
+      "markResolved": "Mark resolved (RESOLVED)",
+      "close": "Close complaint",
+      "reject": "Reject",
+      "rejectionReason": "Rejection reason (min 20 characters)",
+      "rejectionReasonPlaceholder": "Describe the reason for rejection",
+      "noteLabel": "Note (optional)",
+      "notePlaceholder": "Additional information",
+      "updateBtn": "Update status",
+      "updating": "Updating..."
+    },
+    "errors": {
+      "proofRequired": "Upload a resolution photo first",
+      "rejectionReasonTooShort": "Reason must be at least 20 characters",
+      "invalidTransition": "This status transition is not allowed",
+      "notFound": "Complaint not found",
+      "unauthorized": "Access denied"
+    }
+  },
+  "superAdmin": {
+    "login": {
+      "title": "Super Admin Login",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "submitBtn": "Sign in",
+      "loggingIn": "Signing in...",
+      "error": "Invalid email or password.",
+      "unauthorizedError": "This account does not have super admin access.",
+      "accessNote": "Super admin access only — restricted portal."
+    },
+    "nav": {
+      "dashboard": "Overview",
+      "escalations": "Escalations",
+      "wards": "Wards",
+      "admins": "Admins",
+      "reports": "Reports",
+      "signOut": "Sign out",
+      "backToPublic": "Public site"
+    },
+    "dashboard": {
+      "title": "Super Admin Dashboard",
+      "totalComplaints": "Total complaints",
+      "openComplaints": "Open complaints",
+      "overdueComplaints": "Overdue",
+      "resolvedToday": "Resolved today",
+      "resolutionRate": "Resolution rate",
+      "avgResolutionHours": "Avg resolution (hrs)",
+      "wardPerformance": "Ward performance",
+      "wardCol": "Ward",
+      "totalCol": "Total",
+      "openCol": "Open",
+      "overdueCol": "Overdue",
+      "avgCol": "Avg (hrs)"
+    },
+    "escalations": {
+      "title": "Escalation Queue",
+      "subtitle": "Complaints that have passed their SLA deadline",
+      "noEscalations": "No escalated complaints.",
+      "level": "Level",
+      "overdueBy": "Overdue by",
+      "hours": "hrs",
+      "incharge": "In-charge",
+      "call": "Call",
+      "noPhone": "No phone",
+      "viewComplaint": "View complaint"
+    },
+    "wards": {
+      "title": "Ward management",
+      "addWard": "Add ward",
+      "wardNumber": "Ward number",
+      "nameTa": "Tamil name",
+      "nameEn": "English name",
+      "district": "District",
+      "incharge": "In-charge name",
+      "phone": "Phone",
+      "active": "Active",
+      "save": "Save",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "wardNumberExists": "A ward with this number already exists"
+    },
+    "admins": {
+      "title": "Admin management",
+      "noAdmins": "No admin users found.",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "ward": "Ward",
+      "lastLogin": "Last login",
+      "active": "Active",
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "setupNote": "Create new admins in the Supabase dashboard, then assign their role here."
+    },
+    "reports": {
+      "title": "Reports",
+      "subtitle": "Export complaint data as CSV.",
+      "fromDate": "From date",
+      "toDate": "To date",
+      "wardFilter": "Ward (optional)",
+      "allWards": "All wards",
+      "statusFilter": "Status (optional)",
+      "allStatuses": "All statuses",
+      "exportBtn": "Export CSV",
+      "exporting": "Exporting...",
+      "noData": "No data for the selected filters."
+    }
+  }
+}

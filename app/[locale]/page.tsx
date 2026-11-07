@@ -1,0 +1,69 @@
+import { Link } from "@/i18n/navigation";
+import { getTranslations } from "next-intl/server";
+
+export default async function HomePage() {
+  const t = await getTranslations("home");
+
+  return (
+    <div>
+      <section className="hero-band text-background">
+        <div className="mx-auto max-w-5xl px-4 py-16 sm:py-24">
+          <span className="text-sm font-bold tracking-widest text-accent">
+            {t("eyebrow")}
+          </span>
+          <h1 className="mt-4 max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">
+            {t("heroTitle")}
+          </h1>
+          <p className="mt-4 max-w-xl text-lg text-background/85">
+            {t("heroBody")}
+          </p>
+
+          <div className="mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
+            <Link
+              href="/file"
+              className="min-tap inline-flex items-center justify-center rounded-lg bg-accent px-6 text-lg font-bold text-primary-dark transition-colors hover:bg-accent/85"
+            >
+              {t("fileCta")}
+            </Link>
+            <Link
+              href="/track"
+              className="min-tap inline-flex items-center justify-center rounded-lg border border-background/40 px-6 text-lg font-semibold text-background transition-colors hover:bg-primary-dark/40"
+            >
+              {t("trackCta")}
+            </Link>
+          </div>
+          <p className="mt-4 text-sm text-background/75">{t("phoneHint")}</p>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
+        <span className="eyebrow">{t("howWorks")}</span>
+        <h2 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
+          {t("slaTitle")}
+        </h2>
+
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
+          {[
+            { title: t("sla1Title"), desc: t("sla1Desc") },
+            { title: t("sla2Title"), desc: t("sla2Desc") },
+            { title: t("sla3Title"), desc: t("sla3Desc") },
+          ].map((step, i) => (
+            <div key={i} className="card p-6">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-lg font-bold text-primary">
+                {i + 1}
+              </span>
+              <h3 className="mt-4 text-lg font-bold text-foreground">
+                {step.title}
+              </h3>
+              <p className="mt-1 text-sm text-zinc-600">{step.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <p className="mt-8 rounded-lg border border-primary/15 bg-primary/5 px-4 py-3 text-sm text-primary-dark">
+          {t("privacyNote")}
+        </p>
+      </section>
+    </div>
+  );
+}

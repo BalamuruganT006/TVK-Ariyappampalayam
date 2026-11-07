@@ -1,0 +1,335 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { createWard, updateWard } from "@/lib/superadmin-actions";
+import { Button, Field, TextInput } from "@/components/ui";
+
+interface WardFormData {
+  ward_number: number;
+  name_ta: string;
+  name_en: string;
+  district: string;
+  incharge_name: string;
+  incharge_phone: string;
+  active: boolean;
+}
+
+/* ── Add Ward form (collapsible) ─────────────────────────────────── */
+export function AddWardForm() {
+  const t = useTranslations("superAdmin.wards");
+  const router = useRouter();
+
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [form, setForm] = useState<WardFormData>({
+    ward_number: 0,
+    name_ta: "",
+    name_en: "",
+    district: "",
+    incharge_name: "",
+    incharge_phone: "",
+    active: true,
+  });
+
+  function update<K extends keyof WardFormData>(key: K, value: WardFormData[K]) {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      const result = await createWard({
+        ward_number: form.ward_number,
+        name_ta: form.name_ta,
+        name_en: form.name_en,
+        district: form.district,
+        incharge_name: form.incharge_name || undefined,
+        incharge_phone: form.incharge_phone || undefined,
+      });
+      if (!result.ok) {
+        setError(result.error ?? t("wardNumberExists"));
+        return;
+      }
+      setOpen(false);
+      setForm({
+        ward_number: 0,
+        name_ta: "",
+        name_en: "",
+        district: "",
+        incharge_name: "",
+        incharge_phone: "",
+        active: true,
+      });
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!open) {
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="min-tap inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-surface px-5 text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-primary/5"
+      >
+        + {t("addWard")}
+      </button>
+    );
+  }
+
+  return (
+    <div className="card p-5">
+      <h2 className="mb-4 text-base font-bold text-foreground">{t("addWard")}</h2>
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 rounded-lg border border-danger/30 bg-danger/8 px-4 py-3 text-sm font-medium text-danger"
+        >
+          {error}
+        </div>
+      )}
+      <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field label={t("wardNumber")} htmlFor="add-ward-number" required>
+          <TextInput
+            id="add-ward-number"
+            type="number"
+            min={1}
+            value={form.ward_number || ""}
+            onChange={(e) => update("ward_number", Number(e.target.value))}
+            required
+            disabled={busy}
+          />
+        </Field>
+
+        <Field label={t("nameTa")} htmlFor="add-name-ta" required>
+          <TextInput
+            id="add-name-ta"
+            value={form.name_ta}
+            onChange={(e) => update("name_ta", e.target.value)}
+            required
+            disabled={busy}
+          />
+        </Field>
+
+        <Field label={t("nameEn")} htmlFor="add-name-en" required>
+          <TextInput
+            id="add-name-en"
+            value={form.name_en}
+            onChange={(e) => update("name_en", e.target.value)}
+            required
+            disabled={busy}
+          />
+        </Field>
+
+        <Field label={t("district")} htmlFor="add-district" required>
+          <TextInput
+            id="add-district"
+            value={form.district}
+            onChange={(e) => update("district", e.target.value)}
+            required
+            disabled={busy}
+          />
+        </Field>
+
+        <Field label={t("incharge")} htmlFor="add-incharge">
+          <TextInput
+            id="add-incharge"
+            value={form.incharge_name}
+            onChange={(e) => update("incharge_name", e.target.value)}
+            disabled={busy}
+          />
+        </Field>
+
+        <Field label={t("phone")} htmlFor="add-phone">
+          <TextInput
+            id="add-phone"
+            type="tel"
+            value={form.incharge_phone}
+            onChange={(e) => update("incharge_phone", e.target.value)}
+            disabled={busy}
+            placeholder="10-digit number"
+          />
+        </Field>
+
+        <div className="col-span-full flex gap-3">
+          <Button type="submit" disabled={busy} className="max-w-[10rem]">
+            {busy ? "…" : t("save")}
+          </Button>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="min-tap inline-flex items-center justify-center rounded-lg border border-zinc-300 px-5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100"
+          >
+            {t("cancel")}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+/* ── Edit Ward form (inline row) ─────────────────────────────────── */
+interface WardEditFormProps {
+  wardId: string;
+  initial: {
+    ward_number: number;
+    name_ta: string;
+    name_en: string;
+    district: string;
+    incharge_name: string | null;
+    incharge_phone: string | null;
+    active: boolean;
+  };
+}
+
+export function WardEditForm({ wardId, initial }: WardEditFormProps) {
+  const t = useTranslations("superAdmin.wards");
+  const router = useRouter();
+
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [form, setForm] = useState({
+    name_ta: initial.name_ta,
+    name_en: initial.name_en,
+    district: initial.district,
+    incharge_name: initial.incharge_name ?? "",
+    incharge_phone: initial.incharge_phone ?? "",
+    active: initial.active,
+  });
+
+  function update<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setPhoneError(null);
+
+    if (form.incharge_phone && !/^\d{10}$/.test(form.incharge_phone)) {
+      setPhoneError("Enter a valid 10-digit phone number");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      await updateWard(wardId, {
+        name_ta: form.name_ta,
+        name_en: form.name_en,
+        district: form.district,
+        incharge_name: form.incharge_name || null,
+        incharge_phone: form.incharge_phone || null,
+        active: form.active,
+      });
+      setEditing(false);
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!editing) {
+    return (
+      <button
+        onClick={() => setEditing(true)}
+        className="min-tap inline-flex items-center justify-center rounded-lg border border-zinc-300 px-3 text-sm font-semibold text-zinc-700 hover:bg-zinc-50"
+      >
+        {t("edit")}
+      </button>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <Field label={t("nameTa")} htmlFor={`edit-ta-${wardId}`} required>
+        <TextInput
+          id={`edit-ta-${wardId}`}
+          value={form.name_ta}
+          onChange={(e) => update("name_ta", e.target.value)}
+          required
+          disabled={busy}
+        />
+      </Field>
+
+      <Field label={t("nameEn")} htmlFor={`edit-en-${wardId}`} required>
+        <TextInput
+          id={`edit-en-${wardId}`}
+          value={form.name_en}
+          onChange={(e) => update("name_en", e.target.value)}
+          required
+          disabled={busy}
+        />
+      </Field>
+
+      <Field label={t("district")} htmlFor={`edit-district-${wardId}`} required>
+        <TextInput
+          id={`edit-district-${wardId}`}
+          value={form.district}
+          onChange={(e) => update("district", e.target.value)}
+          required
+          disabled={busy}
+        />
+      </Field>
+
+      <Field label={t("incharge")} htmlFor={`edit-incharge-${wardId}`}>
+        <TextInput
+          id={`edit-incharge-${wardId}`}
+          value={form.incharge_name}
+          onChange={(e) => update("incharge_name", e.target.value)}
+          disabled={busy}
+        />
+      </Field>
+
+      <Field
+        label={t("phone")}
+        htmlFor={`edit-phone-${wardId}`}
+        error={phoneError ?? undefined}
+      >
+        <TextInput
+          id={`edit-phone-${wardId}`}
+          type="tel"
+          value={form.incharge_phone}
+          onChange={(e) => update("incharge_phone", e.target.value)}
+          disabled={busy}
+          placeholder="10-digit number"
+          aria-invalid={!!phoneError}
+        />
+      </Field>
+
+      <div className="flex items-center gap-2 pt-1">
+        <input
+          id={`edit-active-${wardId}`}
+          type="checkbox"
+          checked={form.active}
+          onChange={(e) => update("active", e.target.checked)}
+          disabled={busy}
+          className="h-4 w-4 rounded border-zinc-300 accent-primary"
+        />
+        <label
+          htmlFor={`edit-active-${wardId}`}
+          className="text-sm font-semibold text-foreground"
+        >
+          {t("active")}
+        </label>
+      </div>
+
+      <div className="col-span-full flex gap-3">
+        <Button type="submit" disabled={busy} className="max-w-[8rem]">
+          {busy ? "…" : t("save")}
+        </Button>
+        <button
+          type="button"
+          onClick={() => setEditing(false)}
+          className="min-tap inline-flex items-center justify-center rounded-lg border border-zinc-300 px-5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100"
+        >
+          {t("cancel")}
+        </button>
+      </div>
+    </form>
+  );
+}

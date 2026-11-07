@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/* TVK Ward Portal design tokens (approval pending: no official assets used) */
+@theme {
+  --color-primary: #a00000;
+  --color-primary-dark: #6e0000;
+  --color-accent: #e8b33a;
+  --color-surface: #ffffff;
+  --color-bg: #f7f4f0;
+  --color-danger: #d93025;
+  --color-success: #1e8e3e;
+  --color-background: #ffffff;
+  --color-foreground: #171717;
+
+  --font-sans: var(--font-mukta), var(--font-inter), ui-sans-serif, system-ui,
+    sans-serif;
+  --font-tamil: var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+}
+
+/* Section eyebrow label, upper-cased small caps */
+.eyebrow {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+/* Hero band with dark crimson overlay (image replacement for v1) */
+.hero-band {
+  background: linear-gradient(
+    115deg,
+    var(--color-primary-dark) 0%,
+    var(--color-primary) 55%,
+    var(--color-primary) 100%
+  );
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.hero-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    60% 90% at 85% 10%,
+    color-mix(in srgb, var(--color-accent) 22%, transparent) 0%,
+    transparent 60%
+  );
+}
+
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid #e7e0d8;
+  border-radius: 1rem;
+}
+
+.field-input {
+  width: 100%;
+  border-radius: 0.6rem;
+  border: 1px solid #d6cec3;
+  background-color: var(--color-surface);
+  padding: 0.75rem 0.9rem;
+  font-size: 1rem;
+  min-height: 3rem;
+}
+
+.field-input:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.min-tap {
+  min-height: 44px;
+  min-width: 44px;
+}
