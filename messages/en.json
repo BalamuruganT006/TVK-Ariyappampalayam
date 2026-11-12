@@ -1,11 +1,11 @@
 {
   "meta": {
     "title": "Ward Complaint Centre",
-    "description": "Official system to file and track civic complaints for the Arisipalayam ward."
+    "description": "Official system to file and track civic complaints for Ariyappampalayam panchayat wards."
   },
   "header": {
     "brand": "Ward Redressal",
-    "tagline": "Arisipalayam",
+    "tagline": "Ariyappampalayam",
     "nav": {
       "home": "Home",
       "file": "File a complaint",
@@ -15,7 +15,7 @@
     }
   },
   "common": {
-    "languageName": "தமிழ்",
+    "languageName": "Tamil",
     "languageLabel": "Language",
     "required": "Required",
     "back": "Back",
@@ -154,7 +154,7 @@
     "none": "In-charge details are not updated yet."
   },
   "footer": {
-    "operatedBy": "This site is operated by Arisipalayam ward volunteers.",
+    "operatedBy": "This site is operated by Ariyappampalayam ward volunteers.",
     "notAffiliated": "Not a government body, not an election body. A civic complaint tracking service.",
     "privacy": "Privacy",
     "adminLogin": "Ward admin login",
@@ -254,13 +254,13 @@
       "loggingIn": "Signing in...",
       "error": "Invalid email or password.",
       "unauthorizedError": "This account does not have super admin access.",
-      "accessNote": "Super admin access only — restricted portal."
+      "accessNote": "Super admin access only, restricted portal."
     },
     "nav": {
       "dashboard": "Overview",
       "escalations": "Escalations",
       "wards": "Wards",
-      "admins": "Admins",
+      "analytics": "Analytics",
       "reports": "Reports",
       "signOut": "Sign out",
       "backToPublic": "Public site"
@@ -309,16 +309,69 @@
     },
     "admins": {
       "title": "Admin management",
+      "wardTitle": "Ward admins",
+      "wardSubtitle": "View, assign and deactivate ward-level administrators.",
+      "zonalTitle": "Zonal admins",
+      "zonalSubtitle": "View, assign and deactivate zone-level administrators.",
+      "superTitle": "Super admins",
+      "superSubtitle": "View and deactivate full-access administrators.",
       "noAdmins": "No admin users found.",
+      "noUsers": "No users found for this role.",
       "name": "Name",
       "email": "Email",
       "role": "Role",
+      "rolePublic": "Unassigned",
+      "roleWardAdmin": "Ward admin",
+      "roleZonalAdmin": "Zonal admin",
+      "roleSuperAdmin": "Super admin",
       "ward": "Ward",
+      "zone": "Zone",
       "lastLogin": "Last login",
       "active": "Active",
+      "activeLabel": "Active",
+      "inactiveLabel": "Inactive",
+      "actions": "Actions",
       "deactivate": "Deactivate",
       "activate": "Activate",
-      "setupNote": "Create new admins in the Supabase dashboard, then assign their role here."
+      "changeWard": "Change ward",
+      "changeZone": "Change zone",
+      "selectWard": "Select ward…",
+      "selectZone": "Select zone…",
+      "promote": "Assign",
+      "assignWard": "Assign as Ward Admin",
+      "assignZonal": "Assign as Zonal Admin",
+      "assignSuper": "Make Super Admin",
+      "pendingTitle": "Unassigned users",
+      "pendingSubtitle": "Accounts created in Supabase that do not have a staff role yet.",
+      "noPending": "No unassigned users.",
+      "confirmSuper": "Grant full super admin access to this user?",
+      "setupNote": "Create new users in the Supabase dashboard, then assign their role and area here.",
+      "superWarning": "Super admins can manage every ward, zone and account. Grant this role carefully."
+    },
+    "analytics": {
+      "title": "Admin analytics",
+      "subtitle": "Complaint performance for every ward and zonal administrator.",
+      "wardAdmins": "Ward admins",
+      "zonalAdmins": "Zonal admins",
+      "totalComplaints": "Total complaints",
+      "overdue": "Overdue",
+      "resolutionRate": "Resolution rate",
+      "wardTitle": "Ward admin performance",
+      "wardSubtitle": "Complaint load and resolution metrics for each ward administrator.",
+      "zonalTitle": "Zonal admin performance",
+      "zonalSubtitle": "Aggregated complaint metrics across each zonal administrator's wards.",
+      "admin": "Administrator",
+      "ward": "Ward",
+      "zone": "Zone",
+      "wards": "Wards",
+      "total": "Total",
+      "open": "Open",
+      "resolved": "Resolved",
+      "rate": "Resolution",
+      "avgHours": "Avg hrs",
+      "lastLogin": "Last login",
+      "inactive": "Inactive",
+      "noData": "No analytics data available."
     },
     "reports": {
       "title": "Reports",
@@ -333,5 +386,33 @@
       "exporting": "Exporting...",
       "noData": "No data for the selected filters."
     }
+  },
+  "process": {
+    "title": "Complaint process",
+    "subtitle": "How a complaint moves from filing to closure.",
+    "liveSubtitle": "Live counts of complaints at each stage.",
+    "stageFiled": "Filed",
+    "stageAssigned": "Assigned",
+    "stageProgress": "In progress",
+    "stageResolved": "Resolved",
+    "stageClosed": "Closed",
+    "stageRejected": "Rejected",
+    "statusMix": "Status mix",
+    "total": "Total",
+    "open": "Open",
+    "completionRate": "Completion rate",
+    "overdue": "Overdue",
+    "slaUsed": "SLA used",
+    "timeLeft": "hrs left",
+    "slaBreached": "SLA breached",
+    "slaMet": "Within SLA",
+    "levelMix": "Escalation levels",
+    "level1": "Level 1 · under 24h",
+    "level2": "Level 2 · 24 to 72h",
+    "level3": "Level 3 · over 72h",
+    "escalated": "Escalated",
+    "noData": "No data yet.",
+    "currentStage": "Current stage",
+    "reopened": "Reopened"
   }
 }

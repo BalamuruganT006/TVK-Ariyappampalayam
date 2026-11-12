@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getEscalationQueue } from "@/lib/superadmin-actions";
+import { ComplaintPipeline } from "@/components/admin/complaint-visuals";
 
 export async function generateMetadata({
   params,
@@ -30,6 +31,7 @@ export default async function EscalationsPage({
   const result = await getEscalationQueue();
   const t = await getTranslations({ locale, namespace: "superAdmin.escalations" });
   const tCategory = await getTranslations({ locale, namespace: "categories" });
+  const tp = await getTranslations({ locale, namespace: "process" });
 
   const all = result.ok ? result.data! : [];
 
@@ -41,12 +43,28 @@ export default async function EscalationsPage({
     return b.overdue_hours - a.overdue_hours;
   });
 
+  const levelCounts = { 1: 0, 2: 0, 3: 0 };
+  for (const item of sorted) levelCounts[item.escalation_level] += 1;
+  const levelStages = [
+    { key: "L1", label: tp("level1"), count: levelCounts[1], color: "#eab308" },
+    { key: "L2", label: tp("level2"), count: levelCounts[2], color: "#f97316" },
+    { key: "L3", label: tp("level3"), count: levelCounts[3], color: "#d93025" },
+  ];
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
         <p className="mt-1 text-sm text-zinc-500">{t("subtitle")}</p>
       </div>
+
+      <ComplaintPipeline
+        title={tp("levelMix")}
+        subtitle={tp("liveSubtitle")}
+        stages={levelStages}
+        total={sorted.length}
+        totalLabel={tp("escalated")}
+      />
 
       {sorted.length === 0 ? (
         <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">

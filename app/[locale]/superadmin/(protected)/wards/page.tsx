@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { listAllWards } from "@/lib/superadmin-actions";
 import { AddWardForm, WardEditForm } from "@/components/admin/ward-edit-form";
+import { ProcessStrip } from "@/components/admin/complaint-visuals";
 
 export async function generateMetadata({
   params,
@@ -22,6 +23,7 @@ export default async function WardsPage({
 
   const result = await listAllWards();
   const t = await getTranslations({ locale, namespace: "superAdmin.wards" });
+  const tp = await getTranslations({ locale, namespace: "process" });
 
   const wards = result.ok
     ? [...result.data!].sort((a, b) => a.ward_number - b.ward_number)
@@ -33,6 +35,18 @@ export default async function WardsPage({
         <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
         <AddWardForm />
       </div>
+
+      <ProcessStrip
+        title={tp("title")}
+        subtitle={tp("subtitle")}
+        steps={[
+          { key: "NEW", label: tp("stageFiled") },
+          { key: "ASSIGNED", label: tp("stageAssigned") },
+          { key: "IN_PROGRESS", label: tp("stageProgress") },
+          { key: "RESOLVED", label: tp("stageResolved") },
+          { key: "CLOSED", label: tp("stageClosed") },
+        ]}
+      />
 
       <div className="card overflow-x-auto">
         <table className="w-full border-collapse text-sm">

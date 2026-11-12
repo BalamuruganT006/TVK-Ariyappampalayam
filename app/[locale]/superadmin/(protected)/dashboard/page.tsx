@@ -1,6 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { getOverallStats, getAllWardStats } from "@/lib/superadmin-actions";
+import {
+  ComplaintPipeline,
+  StatusDonut,
+  STATUS_COLORS,
+} from "@/components/admin/complaint-visuals";
 
 export async function generateMetadata({
   params,
@@ -48,11 +53,55 @@ export default async function SuperAdminDashboardPage({
   ]);
 
   const t = await getTranslations({ locale, namespace: "superAdmin.dashboard" });
+  const tp = await getTranslations({ locale, namespace: "process" });
 
   const stats = statsResult.ok ? statsResult.data! : null;
   const wardStats = wardStatsResult.ok
     ? [...wardStatsResult.data!].sort((a, b) => b.overdueCount - a.overdueCount)
     : [];
+
+  const totals = wardStats.reduce(
+    (acc, ward) => {
+      acc.total += ward.total;
+      acc.newCount += ward.newCount;
+      acc.inProgressCount += ward.inProgressCount;
+      acc.resolvedCount += ward.resolvedCount;
+      acc.closedCount += ward.closedCount;
+      acc.overdueCount += ward.overdueCount;
+      return acc;
+    },
+    {
+      total: 0,
+      newCount: 0,
+      inProgressCount: 0,
+      resolvedCount: 0,
+      closedCount: 0,
+      overdueCount: 0,
+    }
+  );
+  const rejectedCount = Math.max(
+    0,
+    totals.total -
+      totals.newCount -
+      totals.inProgressCount -
+      totals.resolvedCount -
+      totals.closedCount
+  );
+
+  const stages = [
+    { key: "NEW", label: tp("stageFiled"), count: totals.newCount, color: STATUS_COLORS.NEW },
+    { key: "IN_PROGRESS", label: tp("stageProgress"), count: totals.inProgressCount, color: STATUS_COLORS.IN_PROGRESS },
+    { key: "RESOLVED", label: tp("stageResolved"), count: totals.resolvedCount, color: STATUS_COLORS.RESOLVED },
+    { key: "CLOSED", label: tp("stageClosed"), count: totals.closedCount, color: STATUS_COLORS.CLOSED },
+    { key: "REJECTED", label: tp("stageRejected"), count: rejectedCount, color: STATUS_COLORS.REJECTED },
+  ];
+  const donut = [
+    { key: "NEW", label: tp("stageFiled"), value: totals.newCount, color: STATUS_COLORS.NEW },
+    { key: "IN_PROGRESS", label: tp("stageProgress"), value: totals.inProgressCount, color: STATUS_COLORS.IN_PROGRESS },
+    { key: "RESOLVED", label: tp("stageResolved"), value: totals.resolvedCount, color: STATUS_COLORS.RESOLVED },
+    { key: "CLOSED", label: tp("stageClosed"), value: totals.closedCount, color: STATUS_COLORS.CLOSED },
+    { key: "REJECTED", label: tp("stageRejected"), value: rejectedCount, color: STATUS_COLORS.REJECTED },
+  ];
 
   return (
     <div className="space-y-8">
@@ -92,6 +141,22 @@ export default async function SuperAdminDashboardPage({
           Could not load overall stats.
         </div>
       )}
+
+      {/* Complaint process visuals */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <ComplaintPipeline
+          title={tp("title")}
+          subtitle={tp("liveSubtitle")}
+          stages={stages}
+          total={totals.total}
+          totalLabel={tp("total")}
+        />
+        <StatusDonut
+          title={tp("statusMix")}
+          segments={donut}
+          totalLabel={tp("total")}
+        />
+      </div>
 
       {/* Ward performance table */}
       <section>
@@ -133,6 +198,12 @@ export default async function SuperAdminDashboardPage({
                 wardStats.map((w) => {
                   const openCount =
                     w.newCount + w.inProgressCount;
+                  const rate =
+                    w.total > 0
+                      ? Math.round(
+                          ((w.resolvedCount + w.closedCount) / w.total) * 100
+                        )
+                      : 0;
                   return (
                     <tr
                       key={w.ward_id}
@@ -159,6 +230,17 @@ export default async function SuperAdminDashboardPage({
                             )}
                           </div>
                         )}
+                        <div className="mt-2 flex items-center gap-2">
+                          <div className="h-1.5 w-24 overflow-hidden rounded-full bg-zinc-100">
+                            <div
+                              className="h-full rounded-full bg-success"
+                              style={{ width: `${rate}%` }}
+                            />
+                          </div>
+                          <span className="text-[0.65rem] font-medium tabular-nums text-zinc-400">
+                            {rate}%
+                          </span>
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-right tabular-nums">
                         {w.total}

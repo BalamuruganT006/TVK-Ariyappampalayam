@@ -6,7 +6,7 @@ interface AdminNavProps {
   locale: string;
   userName: string;
   wardName: string;
-  role: "ward_admin" | "super_admin";
+  role: "ward_admin" | "zonal_admin" | "super_admin";
 }
 
 type NavLink = { href: string; label: string };
@@ -25,6 +25,17 @@ async function buildNavContent(
       signOutLabel: t("signOut"),
       publicSiteLabel: t("backToPublic"),
     };
+  } else if (role === "zonal_admin") {
+    const t = await getTranslations({ locale, namespace: "zonal.nav" });
+    return {
+      links: [
+        { href: `/${locale}/zonal/dashboard`, label: t("dashboard") },
+        { href: `/${locale}/zonal/complaints`, label: t("complaints") },
+        { href: `/${locale}/zonal/escalations`, label: t("escalations") },
+      ],
+      signOutLabel: t("signOut"),
+      publicSiteLabel: t("backToPublic"),
+    };
   } else {
     const t = await getTranslations({ locale, namespace: "superAdmin.nav" });
     return {
@@ -32,7 +43,7 @@ async function buildNavContent(
         { href: `/${locale}/superadmin/dashboard`, label: t("dashboard") },
         { href: `/${locale}/superadmin/escalations`, label: t("escalations") },
         { href: `/${locale}/superadmin/wards`, label: t("wards") },
-        { href: `/${locale}/superadmin/admins`, label: t("admins") },
+        { href: `/${locale}/superadmin/analytics`, label: t("analytics") },
         { href: `/${locale}/superadmin/reports`, label: t("reports") },
       ],
       signOutLabel: t("signOut"),

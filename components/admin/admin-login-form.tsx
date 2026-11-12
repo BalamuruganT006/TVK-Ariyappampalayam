@@ -10,10 +10,17 @@ import { Button, Field, TextInput } from "@/components/ui";
 interface AdminLoginFormProps {
   locale: string;
   unauthorizedError?: boolean;
+  namespace?: string;
+  showSuperAdminLink?: boolean;
 }
 
-export function AdminLoginForm({ locale, unauthorizedError }: AdminLoginFormProps) {
-  const t = useTranslations("admin.login");
+export function AdminLoginForm({
+  locale,
+  unauthorizedError,
+  namespace = "admin.login",
+  showSuperAdminLink = true,
+}: AdminLoginFormProps) {
+  const t = useTranslations(namespace);
   const router = useRouter();
 
   const [email, setEmail] = useState("");
@@ -34,7 +41,7 @@ export function AdminLoginForm({ locale, unauthorizedError }: AdminLoginFormProp
         setError(t("error"));
         return;
       }
-      router.push(`/${locale}/admin/dashboard`);
+      router.push(`/${locale}${result.data.homePath}`);
     } catch {
       setError(t("error"));
     } finally {
@@ -93,15 +100,17 @@ export function AdminLoginForm({ locale, unauthorizedError }: AdminLoginFormProp
         {busy ? t("loggingIn") : t("submitBtn")}
       </Button>
 
-      <p className="text-center text-sm text-muted-foreground">
-        {t("superAdminLink.prefix")}
-        <Link
-          href="/superadmin/login"
-          className="font-medium text-accent hover:underline"
-        >
-          {t("superAdminLink.label")}
-        </Link>
-      </p>
+      {showSuperAdminLink && (
+        <p className="text-center text-sm text-muted-foreground">
+          {t("superAdminLink.prefix")}
+          <Link
+            href="/superadmin/login"
+            className="font-medium text-accent hover:underline"
+          >
+            {t("superAdminLink.label")}
+          </Link>
+        </p>
+      )}
     </form>
   );
 }

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { trackComplaint } from "@/lib/actions";
-import { hasSupabase } from "@/lib/config";
+import { hasSupabase, isDevMode } from "@/lib/config";
+import { COMPLAINT_BUCKET } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 import type { TrackResult } from "@/lib/types";
 import { Badge, Button, Field, TextInput } from "@/components/ui";
@@ -23,13 +24,13 @@ export function TrackForm() {
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<TrackResult | null>(null);
-  const [notFound, setNotFound] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [proofUrls, setProofUrls] = useState<string[]>([]);
 
   const search = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    setNotFound(false);
+    setError(null);
     setResult(null);
     setProofUrls([]);
 
@@ -42,24 +43,36 @@ export function TrackForm() {
     setBusy(false);
 
     if (!res.ok) {
-      if (res.error === "phoneInvalid" || res.error === "inputRequired") return;
-      setNotFound(true);
+      setError(errorMessage(res.error));
       return;
     }
 
     setResult(res.data);
-    if (hasSupabase() && res.data.proof_photos.length > 0) {
+    if (res.data.proof_photos.length > 0) {
+      if (isDevMode() || !hasSupabase()) {
+        setProofUrls(res.data.proof_photos);
+        return;
+      }
       const supabase = createClient();
       const urls = await Promise.all(
         res.data.proof_photos.map(async (path) => {
-          const { data, error } = await supabase.storage
-            .from("complaint-photos")
+          const { data, error: signError } = await supabase.storage
+            .from(COMPLAINT_BUCKET)
             .createSignedUrl(path, 3600);
-          return error ? "" : data.signedUrl;
+          return signError ? "" : data.signedUrl;
         })
       );
       setProofUrls(urls.filter(Boolean));
     }
+  };
+
+  const errorMessage = (key: string) => {
+    if (key === "notFound") return t("notFound");
+    if (key === "phoneInvalid" || key === "inputRequired") {
+      return t(`errors.${key}`);
+    }
+    if (key === "notConfigured") return t("errors.notConfigured");
+    return tCommon("error");
   };
 
   return (
@@ -73,7 +86,8 @@ export function TrackForm() {
               onClick={() => {
                 setMode(m);
                 setResult(null);
-                setNotFound(false);
+                setError(null);
+                setProofUrls([]);
               }}
               className={`min-tap rounded-l-lg px-4 py-2 text-sm font-semibold transition-colors ${
                 mode === m
@@ -121,9 +135,9 @@ export function TrackForm() {
           </Button>
         </form>
 
-        {notFound && (
+        {error && (
           <p className="mt-4 rounded-lg bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
-            {t("notFound")}
+            {error}
           </p>
         )}
       </div>
@@ -159,6 +173,16 @@ export function TrackForm() {
                 {fmt(result.created_at, locale)}
               </dd>
             </div>
+            {result.staff_name && (
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  {t("staff")}
+                </dt>
+                <dd className="mt-1 font-medium text-foreground">
+                  {result.staff_name}
+                </dd>
+              </div>
+            )}
             <div className="sm:col-span-2">
               <dt className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
                 {t("due")}

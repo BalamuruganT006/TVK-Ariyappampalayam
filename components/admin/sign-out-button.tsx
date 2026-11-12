@@ -6,7 +6,7 @@ import { superAdminSignOut } from "@/lib/superadmin-actions";
 
 interface SignOutButtonProps {
   locale: string;
-  role: "ward_admin" | "super_admin";
+  role: "ward_admin" | "zonal_admin" | "super_admin";
   label: string;
 }
 
@@ -14,9 +14,10 @@ export function SignOutButton({ locale, role, label }: SignOutButtonProps) {
   const router = useRouter();
 
   async function handleSignOut() {
-    if (role === "ward_admin") {
+    if (role === "ward_admin" || role === "zonal_admin") {
       await adminSignOut();
-      router.push(`/${locale}/admin/login`);
+      const portal = role === "zonal_admin" ? "zonal" : "admin";
+      router.push(`/${locale}/${portal}/login`);
     } else {
       await superAdminSignOut();
       router.push(`/${locale}/superadmin/login`);

@@ -4,12 +4,17 @@ import { getTranslations } from "next-intl/server";
 export async function SiteFooter() {
   const t = await getTranslations("footer");
   const p = await getTranslations("privacy");
+  const h = await getTranslations("header");
 
   return (
     <footer className="mt-10 border-t border-primary/15 bg-primary-dark text-background">
       <div className="mx-auto max-w-5xl px-4 py-8 text-sm">
         <div className="flex flex-col gap-4 text-background/85 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-xl space-y-2">
+            <p className="text-base font-bold text-background">
+              {h("tagline")}
+            </p>
+            <p className="text-xs text-background/70">{h("brand")}</p>
             <p>{t("operatedBy")}</p>
             <p>{t("notAffiliated")}</p>
             <p className="italic text-background/70">{t("disclaimer")}</p>
@@ -27,12 +32,6 @@ export async function SiteFooter() {
               className="block underline underline-offset-2 hover:text-background"
             >
               {t("adminLogin")}
-            </Link>
-            <Link
-              href="/superadmin/login"
-              className="block underline underline-offset-2 hover:text-background"
-            >
-              {t("superAdminLogin")}
             </Link>
           </div>
         </div>

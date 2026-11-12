@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { getTranslations } from "next-intl/server";
 
@@ -6,33 +7,43 @@ export default async function HomePage() {
 
   return (
     <div>
-      <section className="hero-band text-background">
-        <div className="mx-auto max-w-5xl px-4 py-16 sm:py-24">
-          <span className="text-sm font-bold tracking-widest text-accent">
-            {t("eyebrow")}
-          </span>
-          <h1 className="mt-4 max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">
-            {t("heroTitle")}
-          </h1>
-          <p className="mt-4 max-w-xl text-lg text-background/85">
-            {t("heroBody")}
-          </p>
+      <section className="relative w-full overflow-hidden">
+        <Image
+          src="/hero.png"
+          alt="Hero banner"
+          fill
+          sizes="100vw"
+          className="object-cover object-center"
+          priority
+        />
+        <div className="absolute inset-0 z-10 flex items-center justify-center p-4 sm:p-8">
+          <div className="mx-auto max-w-5xl px-4 py-16 sm:py-24 text-center">
+            <span className="text-sm font-bold tracking-widest text-accent">
+              {t("eyebrow")}
+            </span>
+            <h1 className="mt-4 max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">
+              {t("heroTitle")}
+            </h1>
+            <p className="mt-4 max-w-xl text-lg text-background/85">
+              {t("heroBody")}
+            </p>
 
-          <div className="mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
-            <Link
-              href="/file"
-              className="min-tap inline-flex items-center justify-center rounded-lg bg-accent px-6 text-lg font-bold text-primary-dark transition-colors hover:bg-accent/85"
-            >
-              {t("fileCta")}
-            </Link>
-            <Link
-              href="/track"
-              className="min-tap inline-flex items-center justify-center rounded-lg border border-background/40 px-6 text-lg font-semibold text-background transition-colors hover:bg-primary-dark/40"
-            >
-              {t("trackCta")}
-            </Link>
+            <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+              <Link
+                href="/file"
+                className="min-tap inline-flex items-center justify-center rounded-lg bg-accent px-6 text-lg font-bold text-primary-dark transition-colors hover:bg-accent/85"
+              >
+                {t("fileCta")}
+              </Link>
+              <Link
+                href="/track"
+                className="min-tap inline-flex items-center justify-center rounded-lg border border-background/40 px-6 text-lg font-semibold text-background transition-colors hover:bg-primary-dark/40"
+              >
+                {t("trackCta")}
+              </Link>
+            </div>
+            <p className="mt-4 text-sm text-background/75">{t("phoneHint")}</p>
           </div>
-          <p className="mt-4 text-sm text-background/75">{t("phoneHint")}</p>
         </div>
       </section>
 

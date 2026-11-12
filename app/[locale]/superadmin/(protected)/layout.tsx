@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { connection } from "next/server";
+import { getStaffSession } from "@/lib/auth";
 import { AdminNav } from "@/components/admin/admin-nav";
 
 export default async function SuperAdminProtectedLayout({
@@ -10,28 +11,14 @@ export default async function SuperAdminProtectedLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  const supabase = await createClient();
+  await connection();
+  const session = await getStaffSession();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+  if (!session) {
     redirect(`/${locale}/superadmin/login`);
   }
 
-  const { data: userRow } = await supabase
-    .from("users")
-    .select("id, name, role, active")
-    .eq("id", user.id)
-    .single<{
-      id: string;
-      name: string | null;
-      role: string;
-      active: boolean;
-    }>();
-
-  if (!userRow?.active || userRow.role !== "super_admin") {
+  if (!session.active || session.role !== "super_admin") {
     redirect(`/${locale}/superadmin/login?error=unauthorized`);
   }
 
@@ -39,7 +26,7 @@ export default async function SuperAdminProtectedLayout({
     <div className="flex min-h-full flex-col">
       <AdminNav
         locale={locale}
-        userName={userRow.name ?? user.email ?? "Super Admin"}
+        userName={session.name || session.email || "Super Admin"}
         wardName=""
         role="super_admin"
       />

@@ -4,9 +4,14 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getComplaintDetail } from "@/lib/admin-actions";
 import { createClient } from "@/lib/supabase/server";
+import { isDevMode } from "@/lib/config";
 import { statusBadge } from "@/components/ui";
 import { ComplaintStatusForm } from "@/components/admin/complaint-status-form";
 import { ProofPhotoUpload } from "@/components/admin/proof-photo-upload";
+import {
+  LifecycleStepper,
+  SlaProgress,
+} from "@/components/admin/complaint-visuals";
 
 export async function generateMetadata({
   params,
@@ -54,6 +59,7 @@ export default async function ComplaintDetailPage({
   const tStatus = await getTranslations({ locale, namespace: "status" });
   const tCat = await getTranslations({ locale, namespace: "categories" });
   const tAction = await getTranslations({ locale, namespace: "action" });
+  const tp = await getTranslations({ locale, namespace: "process" });
 
   const result = await getComplaintDetail(id);
 
@@ -75,15 +81,23 @@ export default async function ComplaintDetailPage({
   const issuePhotos = complaint.photos.filter((p) => p.kind === "issue");
   const proofPhotos = complaint.photos.filter((p) => p.kind === "proof");
 
-  // Generate signed URLs using the server Supabase client
-  const supabase = await createClient();
+  // Generate signed URLs. In dev mode the stored URLs are already usable
+  // (data URIs), so no Supabase client is needed.
+  let issuePhotoUrls: Array<string | null>;
+  let proofPhotoUrls: Array<string | null>;
 
-  const issuePhotoUrls = await Promise.all(
-    issuePhotos.map((p) => getSignedUrl(supabase, p.url))
-  );
-  const proofPhotoUrls = await Promise.all(
-    proofPhotos.map((p) => getSignedUrl(supabase, p.url))
-  );
+  if (isDevMode()) {
+    issuePhotoUrls = issuePhotos.map((p) => p.url);
+    proofPhotoUrls = proofPhotos.map((p) => p.url);
+  } else {
+    const supabase = await createClient();
+    issuePhotoUrls = await Promise.all(
+      issuePhotos.map((p) => getSignedUrl(supabase, p.url))
+    );
+    proofPhotoUrls = await Promise.all(
+      proofPhotos.map((p) => getSignedUrl(supabase, p.url))
+    );
+  }
 
   const canUploadProof =
     complaint.status === "IN_PROGRESS" || complaint.status === "ASSIGNED";
@@ -147,7 +161,34 @@ export default async function ComplaintDetailPage({
             </div>
           )}
         </dl>
+
+        <SlaProgress
+          createdAt={complaint.created_at}
+          dueAt={complaint.due_at}
+          status={complaint.status}
+          now={new Date().getTime()}
+          labels={{
+            used: tp("slaUsed"),
+            left: tp("timeLeft"),
+            breached: tp("slaBreached"),
+            met: tp("slaMet"),
+          }}
+        />
       </div>
+
+      <LifecycleStepper
+        title={tp("title")}
+        status={complaint.status}
+        labels={{
+          NEW: tp("stageFiled"),
+          ASSIGNED: tp("stageAssigned"),
+          IN_PROGRESS: tp("stageProgress"),
+          RESOLVED: tp("stageResolved"),
+          CLOSED: tp("stageClosed"),
+        }}
+        rejectedLabel={tp("stageRejected")}
+        currentLabel={tp("currentStage")}
+      />
 
       {/* Two-column layout on larger screens */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">

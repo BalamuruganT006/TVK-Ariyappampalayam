@@ -1,0 +1,66 @@
+{
+  "zonal": {
+    "login": {
+      "title": "மண்டல நிர்வாகி உள்நுழைவு",
+      "emailLabel": "மின்னஞ்சல்",
+      "passwordLabel": "கடவுச்சொல்",
+      "submitBtn": "உள்நுழை",
+      "loggingIn": "உள்நுழைகிறது...",
+      "error": "தவறான மின்னஞ்சல் அல்லது கடவுச்சொல்.",
+      "unauthorizedError": "இந்தக் கணக்கிற்கு மண்டல நிர்வாகி அனுமதி இல்லை.",
+      "accessNote": "மண்டல நிர்வாகி அனுமதி மட்டும்."
+    },
+    "nav": {
+      "dashboard": "மேலோட்டம்",
+      "complaints": "புகார்கள்",
+      "escalations": "மேலெழுப்பல்கள்",
+      "signOut": "வெளியேறு",
+      "backToPublic": "பொதுத் தளம்"
+    },
+    "dashboard": {
+      "title": "மண்டல டாஷ்போர்டு",
+      "subtitle": "உங்கள் மண்டலத்தின் வார்டுகளில் புகார் செயல்முறை.",
+      "wardsCovered": "வார்டுகள்",
+      "newCount": "புதியவை",
+      "inProgressCount": "செயல்பாட்டில்",
+      "overdueCount": "தாமதம்",
+      "resolvedToday": "இன்று தீர்க்கப்பட்டவை",
+      "wardPerformance": "வார்டு செயல்திறன்",
+      "wardCol": "வார்டு",
+      "totalCol": "மொத்தம்",
+      "openCol": "திறந்தவை",
+      "overdueCol": "தாமதம்",
+      "avgCol": "சராசரி (மணி)",
+      "viewComplaints": "புகார்களைப் பார்"
+    },
+    "complaints": {
+      "title": "மண்டலப் புகார்கள்",
+      "subtitle": "உங்கள் மண்டலத்தின் அனைத்து வார்டுப் புகார்கள்.",
+      "filterAll": "அனைத்தும்",
+      "allWards": "அனைத்து வார்டுகள்",
+      "noResults": "புகார்கள் இல்லை.",
+      "ticket": "புகார் எண்",
+      "ward": "வார்டு",
+      "citizen": "குடிமகன்",
+      "status": "நிலை",
+      "due": "கெடு",
+      "viewDetails": "விவரங்களைப் பார்",
+      "overdueLabel": "தாமதம்",
+      "previous": "முந்தைய",
+      "next": "அடுத்து",
+      "pageOf": "பக்கம் {page} / {total}"
+    },
+    "escalations": {
+      "title": "மண்டல மேலெழுப்பல்கள்",
+      "subtitle": "SLA கெடுவைத் தாண்டிய உங்கள் மண்டலப் புகார்கள்.",
+      "noEscalations": "உங்கள் மண்டலத்தில் மேலெழுப்பப்பட்ட புகார்கள் இல்லை.",
+      "level": "நிலை",
+      "overdueBy": "தாமதம்",
+      "hours": "மணி",
+      "incharge": "பொறுப்பாளர்",
+      "call": "அழை",
+      "noPhone": "தொலைபேசி இல்லை",
+      "viewComplaint": "புகாரைப் பார்"
+    }
+  }
+}

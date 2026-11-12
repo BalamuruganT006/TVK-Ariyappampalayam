@@ -1,11 +1,19 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { listWardComplaints } from "@/lib/admin-actions";
+import {
+  getWardDashboardStats,
+  listWardComplaints,
+} from "@/lib/admin-actions";
 import type { ComplaintListItem } from "@/lib/admin-actions";
 import type { ComplaintStatus } from "@/lib/constants";
 import { complaintStatuses } from "@/lib/constants";
 import { statusBadge } from "@/components/ui";
+import {
+  ComplaintPipeline,
+  StatusDonut,
+  STATUS_COLORS,
+} from "@/components/admin/complaint-visuals";
 
 export async function generateMetadata({
   params,
@@ -56,6 +64,7 @@ export default async function ComplaintsPage({
   const t = await getTranslations({ locale, namespace: "admin.complaints" });
   const tStatus = await getTranslations({ locale, namespace: "status" });
   const tCat = await getTranslations({ locale, namespace: "categories" });
+  const tp = await getTranslations({ locale, namespace: "process" });
 
   // Sanitise filter inputs
   const statusFilter =
@@ -65,11 +74,14 @@ export default async function ComplaintsPage({
   const categoryFilter = sp.category ?? undefined;
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
 
-  const result = await listWardComplaints({
-    status: statusFilter ?? "ALL",
-    category: categoryFilter,
-    page,
-  });
+  const [result, statsResult] = await Promise.all([
+    listWardComplaints({
+      status: statusFilter ?? "ALL",
+      category: categoryFilter,
+      page,
+    }),
+    getWardDashboardStats(),
+  ]);
 
   const currentParams = new URLSearchParams({
     ...(sp.status ? { status: sp.status } : {}),
@@ -88,10 +100,49 @@ export default async function ComplaintsPage({
 
   const activeTab = sp.status ?? "ALL";
 
+  const stats = statsResult.ok ? statsResult.data : null;
+  const stages = stats
+    ? [
+        { key: "NEW", label: tp("stageFiled"), count: stats.newCount, color: STATUS_COLORS.NEW },
+        { key: "ASSIGNED", label: tp("stageAssigned"), count: stats.assignedCount, color: STATUS_COLORS.ASSIGNED },
+        { key: "IN_PROGRESS", label: tp("stageProgress"), count: stats.inProgressCount, color: STATUS_COLORS.IN_PROGRESS },
+        { key: "RESOLVED", label: tp("stageResolved"), count: stats.resolvedCount, color: STATUS_COLORS.RESOLVED },
+        { key: "CLOSED", label: tp("stageClosed"), count: stats.closedCount, color: STATUS_COLORS.CLOSED },
+      ]
+    : [];
+  const donut = stats
+    ? [
+        { key: "NEW", label: tp("stageFiled"), value: stats.newCount, color: STATUS_COLORS.NEW },
+        { key: "ASSIGNED", label: tp("stageAssigned"), value: stats.assignedCount, color: STATUS_COLORS.ASSIGNED },
+        { key: "IN_PROGRESS", label: tp("stageProgress"), value: stats.inProgressCount, color: STATUS_COLORS.IN_PROGRESS },
+        { key: "RESOLVED", label: tp("stageResolved"), value: stats.resolvedCount, color: STATUS_COLORS.RESOLVED },
+        { key: "CLOSED", label: tp("stageClosed"), value: stats.closedCount, color: STATUS_COLORS.CLOSED },
+        { key: "REJECTED", label: tp("stageRejected"), value: stats.rejectedCount, color: STATUS_COLORS.REJECTED },
+      ]
+    : [];
+
   return (
     <div className="space-y-6">
       {/* Page heading */}
       <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
+
+      {/* Complaint process visuals */}
+      {stats && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <ComplaintPipeline
+            title={tp("title")}
+            subtitle={tp("liveSubtitle")}
+            stages={stages}
+            total={stats.total}
+            totalLabel={tp("total")}
+          />
+          <StatusDonut
+            title={tp("statusMix")}
+            segments={donut}
+            totalLabel={tp("total")}
+          />
+        </div>
+      )}
 
       {/* Status tab bar */}
       <div

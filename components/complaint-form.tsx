@@ -5,11 +5,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import imageCompression from "browser-image-compression";
 import { submitComplaint } from "@/lib/actions";
-import { hasSupabase } from "@/lib/config";
+import { hasSupabase, isDevMode, turnstileSiteKey } from "@/lib/config";
 import { createClient } from "@/lib/supabase/client";
-import { MAX_PHOTOS, MAX_PHOTO_MB } from "@/lib/constants";
+import { COMPLAINT_BUCKET, MAX_PHOTOS, MAX_PHOTO_MB } from "@/lib/constants";
 import type { WardOption } from "@/lib/wards";
 import { Button, Field, Select, TextArea, TextInput } from "@/components/ui";
+import { Turnstile } from "@/components/turnstile";
 
 type Step = "details" | "success";
 
@@ -50,12 +51,14 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const siteKey = turnstileSiteKey();
 
   const errKey = useCallback(
     (key: string) => {
-      if (key === "error" || key === "notConfigured" || key === "locationPartial")
-        return tCommon("error");
+      if (key === "error") return tCommon("error");
       const lookup = t(`errors.${key}`);
       return lookup === `errors.${key}` ? tCommon("error") : lookup;
     },
@@ -84,14 +87,15 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
 
   const addPhotos = async (files: FileList | null) => {
     if (!files) return;
+    const devMode = isDevMode();
     const next = [...photos];
     for (const file of Array.from(files)) {
       if (next.length >= MAX_PHOTOS) break;
       let processed = file;
-      if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
+      if (devMode || file.size > MAX_PHOTO_MB * 1024 * 1024) {
         processed = await imageCompression(file, {
-          maxSizeMB: MAX_PHOTO_MB,
-          maxWidthOrHeight: 1600,
+          maxSizeMB: devMode ? 0.15 : MAX_PHOTO_MB,
+          maxWidthOrHeight: devMode ? 1000 : 1600,
           useWebWorker: true,
           fileType: "image/jpeg",
         });
@@ -130,6 +134,10 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
     if (photos.length < 1) nextErrors.photos = errKey("photoRequired");
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
+    if (siteKey && !turnstileToken) {
+      setErrors((prev) => ({ ...prev, form: errKey("captchaFailed") }));
+      return;
+    }
 
     setBusy(true);
     try {
@@ -144,32 +152,49 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
         lng: latLng?.lng ?? null,
         address_text: "",
         photoNames: paths,
+        turnstileToken: turnstileToken ?? undefined,
       });
       if (!res.ok) {
         setErrors((prev) => ({ ...prev, form: errKey(res.error) }));
-        setBusy(false);
+        setTurnstileToken(null);
+        setTurnstileReset((n) => n + 1);
         return;
       }
       setResult(res.data);
       setStep("success");
-    } catch {
-      setErrors((prev) => ({ ...prev, form: tCommon("error") }));
+    } catch (err) {
+      setErrors((prev) => ({
+        ...prev,
+        form:
+          err instanceof Error && err.message === "notConfigured"
+            ? errKey("notConfigured")
+            : tCommon("error"),
+      }));
+      setTurnstileToken(null);
+      setTurnstileReset((n) => n + 1);
     } finally {
       setBusy(false);
     }
   };
 
   const uploadPhotos = async (): Promise<string[]> => {
+    if (isDevMode()) {
+      return Promise.all(photos.map((photo) => readAsDataUrl(photo.file)));
+    }
     if (!hasSupabase()) {
-      return photos.map((_, i) => `sim-${Date.now()}-${i}.jpg`);
+      throw new Error("notConfigured");
     }
     const supabase = createClient();
     const paths: string[] = [];
     for (const photo of photos) {
-      const path = `${wardId}/${Date.now()}-${crypto.randomUUID()}.jpg`;
+      const path = `issue/${wardId}/${crypto.randomUUID()}.${extensionFor(
+        photo.file
+      )}`;
       const { error } = await supabase.storage
-        .from("complaint-photos")
-        .upload(path, photo.file, { contentType: "image/jpeg" });
+        .from(COMPLAINT_BUCKET)
+        .upload(path, photo.file, {
+          contentType: photo.file.type || "image/jpeg",
+        });
       if (error) throw error;
       paths.push(path);
     }
@@ -215,6 +240,8 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
               setPhone("");
               setCategory("");
               setDescription("");
+              setTurnstileToken(null);
+              setTurnstileReset((n) => n + 1);
               setPhotos((prev) => {
                 prev.forEach((p) => URL.revokeObjectURL(p.previewUrl));
                 return [];
@@ -424,6 +451,14 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
         <p className="text-xs text-danger">{errors.location}</p>
       )}
 
+      {siteKey && (
+        <Turnstile
+          siteKey={siteKey}
+          onToken={setTurnstileToken}
+          resetKey={turnstileReset}
+        />
+      )}
+
       <Button type="submit" disabled={busy} className="min-h-[52px]">
         {busy ? tCommon("loading") : t("submit")}
       </Button>
@@ -436,4 +471,27 @@ function formatDue(iso: string, locale: string) {
     dateStyle: "full",
     timeStyle: "short",
   }).format(new Date(iso));
+}
+
+function readAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+function extensionFor(file: File): string {
+  switch (file.type) {
+    case "image/png":
+      return "png";
+    case "image/webp":
+      return "webp";
+    case "image/heic":
+    case "image/heif":
+      return "heic";
+    default:
+      return "jpg";
+  }
 }

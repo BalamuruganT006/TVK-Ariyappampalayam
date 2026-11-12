@@ -29,10 +29,10 @@ export function SiteHeader({ locale }: { locale: string }) {
           </span>
           <span className="truncate">
             <span className="block text-base font-bold leading-tight">
-              {t("brand")}
+              {t("tagline")}
             </span>
             <span className="block text-xs tracking-wide text-background/80">
-              {t("tagline")}
+              {t("brand")}
             </span>
           </span>
         </Link>

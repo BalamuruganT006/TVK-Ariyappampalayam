@@ -1,0 +1,66 @@
+{
+  "zonal": {
+    "login": {
+      "title": "Zonal Admin Login",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "submitBtn": "Sign in",
+      "loggingIn": "Signing in...",
+      "error": "Invalid email or password.",
+      "unauthorizedError": "This account does not have zonal admin access.",
+      "accessNote": "Zonal admin access only."
+    },
+    "nav": {
+      "dashboard": "Overview",
+      "complaints": "Complaints",
+      "escalations": "Escalations",
+      "signOut": "Sign out",
+      "backToPublic": "Public site"
+    },
+    "dashboard": {
+      "title": "Zonal Dashboard",
+      "subtitle": "Complaint process across your zone's wards.",
+      "wardsCovered": "Wards",
+      "newCount": "New",
+      "inProgressCount": "In progress",
+      "overdueCount": "Overdue",
+      "resolvedToday": "Resolved today",
+      "wardPerformance": "Ward performance",
+      "wardCol": "Ward",
+      "totalCol": "Total",
+      "openCol": "Open",
+      "overdueCol": "Overdue",
+      "avgCol": "Avg (hrs)",
+      "viewComplaints": "View complaints"
+    },
+    "complaints": {
+      "title": "Zone Complaints",
+      "subtitle": "All complaints from wards in your zone.",
+      "filterAll": "All",
+      "allWards": "All wards",
+      "noResults": "No complaints found.",
+      "ticket": "Ticket",
+      "ward": "Ward",
+      "citizen": "Citizen",
+      "status": "Status",
+      "due": "Due",
+      "viewDetails": "View details",
+      "overdueLabel": "Overdue",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {total}"
+    },
+    "escalations": {
+      "title": "Zone Escalations",
+      "subtitle": "Complaints in your zone that have passed their SLA deadline.",
+      "noEscalations": "No escalated complaints in your zone.",
+      "level": "Level",
+      "overdueBy": "Overdue by",
+      "hours": "hrs",
+      "incharge": "In-charge",
+      "call": "Call",
+      "noPhone": "No phone",
+      "viewComplaint": "View complaint"
+    }
+  }
+}

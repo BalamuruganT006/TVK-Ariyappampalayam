@@ -1,8 +1,23 @@
 import type {
   ComplaintCategory,
   ComplaintStatus,
+  StaffRole,
   UserRole,
 } from "@/lib/constants";
+
+export interface Zone {
+  id: string;
+  name_ta: string;
+  name_en: string;
+  incharge_name: string | null;
+  incharge_phone: string | null;
+  active: boolean;
+}
+
+export interface ZoneWard {
+  zone_id: string;
+  ward_id: string;
+}
 
 export interface Ward {
   id: string;
@@ -10,8 +25,11 @@ export interface Ward {
   name_ta: string;
   name_en: string;
   district: string;
+  zone_id: string | null;
   incharge_name: string | null;
   incharge_phone: string | null;
+  secretary2_name: string | null;
+  secretary2_phone: string | null;
   active: boolean;
 }
 
@@ -34,6 +52,9 @@ export interface Complaint {
   resolved_at: string | null;
   closed_at: string | null;
   rejection_reason: string | null;
+  archived_at?: string | null;
+  is_duplicate_of?: string | null;
+  is_spam?: boolean;
 }
 
 export interface ComplaintPhoto {
@@ -70,9 +91,21 @@ export interface TrackResult {
 
 export interface UserRow {
   id: string;
-  phone: string;
+  email: string;
+  phone: string | null;
   name: string | null;
   role: UserRole;
   ward_id: string | null;
+  zone_id: string | null;
+  active: boolean;
+}
+
+export interface StaffSession {
+  id: string;
+  email: string;
+  name: string;
+  role: StaffRole;
+  ward_id: string | null;
+  zone_id: string | null;
   active: boolean;
 }
