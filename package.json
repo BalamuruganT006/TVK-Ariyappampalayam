@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "test": "node scripts/test-cron-routes.mjs",
     "db:seed": "node scripts/seed-admins.mjs",
     "db:verify": "node scripts/verify-seed.mjs"
   },
