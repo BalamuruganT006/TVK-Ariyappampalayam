@@ -12,7 +12,6 @@ export function SiteHeader({ locale }: { locale: string }) {
     { href: "/", label: t("nav.home") },
     { href: "/file", label: t("nav.file") },
     { href: "/track", label: t("nav.track") },
-    { href: "/wards", label: t("nav.wards") },
   ];
 
   const isActive = (href: string) =>
