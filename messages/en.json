@@ -167,9 +167,6 @@
     "body": "We collect your name, phone and location to file a complaint. These are visible only to the ward in-charge and administrators. Phone numbers are never shown on the public track page. Closed complaints are retained for 12 months and then deleted.",
     "back": "Back home"
   },
-  "dev": {
-    "banner": "Development mode: SMS and database are not connected. This flow is simulated."
-  },
   "admin": {
     "login": {
       "title": "Ward Admin Login",
