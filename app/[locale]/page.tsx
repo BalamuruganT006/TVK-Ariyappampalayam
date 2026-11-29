@@ -17,12 +17,12 @@ export default async function HomePage() {
           className="relative block h-auto w-full object-contain object-center sm:absolute sm:inset-0 sm:h-full"
           priority
         />
-        <div className="relative z-10 flex items-center justify-center bg-primary-dark p-4 sm:absolute sm:inset-0 sm:bg-primary-dark/35 sm:p-8">
-          <div className="mx-auto max-w-5xl px-4 py-16 sm:py-24 text-center">
+        <div className="relative z-10 flex items-center justify-center bg-primary-dark p-4 sm:absolute sm:inset-0 sm:bg-primary-dark/65 sm:p-8">
+          <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:rounded-2xl sm:bg-primary-dark/85 sm:px-10 sm:py-8 sm:shadow-2xl">
             <span className="text-sm font-bold tracking-widest text-accent">
               {t("eyebrow")}
             </span>
-            <h1 className="mt-4 max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">
+            <h1 className="mt-4 max-w-2xl text-3xl font-bold leading-tight text-background sm:text-5xl">
               {t("heroTitle")}
             </h1>
             <p className="mt-4 max-w-xl text-lg text-background/85">
