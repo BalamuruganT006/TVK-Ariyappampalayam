@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { DashboardAutoRefresh } from "@/components/admin/dashboard-auto-refresh";
 import { getOverallStats, getAllWardStats } from "@/lib/superadmin-actions";
 import {
   ComplaintPipeline,
@@ -105,7 +106,10 @@ export default async function SuperAdminDashboardPage({
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
+        <DashboardAutoRefresh locale={locale} />
+      </div>
 
       {/* Summary cards */}
       {stats ? (

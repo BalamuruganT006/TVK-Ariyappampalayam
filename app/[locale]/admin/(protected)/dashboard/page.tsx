@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getWardDashboardStats } from "@/lib/admin-actions";
 import type { DashboardStats } from "@/lib/admin-actions";
+import { DashboardAutoRefresh } from "@/components/admin/dashboard-auto-refresh";
 import {
   ComplaintPipeline,
   StatusDonut,
@@ -129,8 +130,9 @@ export default async function DashboardPage({
   return (
     <div className="space-y-8">
       {/* Page heading */}
-      <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
+        <DashboardAutoRefresh locale={locale} />
       </div>
 
       {/* Stat cards grid */}
