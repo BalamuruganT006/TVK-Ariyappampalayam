@@ -22,8 +22,8 @@ export function SiteHeader({ locale }: { locale: string }) {
 
   return (
     <header className="sticky top-0 z-20 border-b border-primary/15 bg-primary text-background shadow-md">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-        <Link href="/" className="flex min-w-0 items-baseline gap-2">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:gap-3">
+        <Link href="/" className="flex min-w-0 flex-1 items-baseline gap-2">
           <span className="grid h-9 w-9 min-h-[36px] min-w-[36px] place-items-center rounded-md bg-accent text-base font-bold text-primary-dark">
             TVK
           </span>
@@ -69,12 +69,15 @@ export function SiteHeader({ locale }: { locale: string }) {
         </Link>
       </div>
 
-      <nav className="flex justify-around border-t border-primary/15 md:hidden">
+      <nav
+        aria-label="Main mobile"
+        className="flex overflow-x-auto border-t border-primary/15 md:hidden"
+      >
         {nav.map((item) => (
           <Link
             key={item.href}
             href={item.href}
-            className={`min-tap flex flex-1 items-center justify-center px-1 text-[13px] font-medium ${
+            className={`min-tap flex flex-1 shrink-0 items-center justify-center whitespace-nowrap px-2 text-[13px] font-medium sm:px-3 ${
               isActive(item.href) ? "bg-primary-dark/60" : ""
             }`}
           >
