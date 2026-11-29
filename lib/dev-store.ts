@@ -51,6 +51,15 @@ export interface DevStore {
 const STORE_KEY = "__tvkDevStore";
 const HOUR = 60 * 60 * 1000;
 
+function devGenerateTicketNo(store: DevStore, year: number): string {
+  const existing = new Set(store.complaints.map((complaint) => complaint.ticket_no));
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    const ticket = `W-${year}-${String(Math.floor(Math.random() * 1_000_000)).padStart(6, "0")}`;
+    if (!existing.has(ticket)) return ticket;
+  }
+  throw new Error("ticketGenerationFailed");
+}
+
 const globalStore = globalThis as unknown as Record<string, DevStore | undefined>;
 
 const isoAgo = (hours: number) => new Date(Date.now() - hours * HOUR).toISOString();
@@ -438,15 +447,11 @@ export function devFileComplaint(
   }
 
   const now = new Date();
-  const nextNumber =
-    store.complaints.reduce((max, complaint) => {
-      const parsed = Number(complaint.ticket_no.split("-").at(-1));
-      return Number.isFinite(parsed) ? Math.max(max, parsed) : max;
-    }, 1000) + 1;
+  const ticket_no = devGenerateTicketNo(store, now.getFullYear());
 
   const complaint: Complaint = {
     id: `complaint-${crypto.randomUUID()}`,
-    ticket_no: `W-${now.getFullYear()}-${String(nextNumber).padStart(6, "0")}`,
+    ticket_no,
     ward_id: ward.id,
     category: input.category,
     description: input.description,

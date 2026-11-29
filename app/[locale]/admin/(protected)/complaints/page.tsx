@@ -9,6 +9,7 @@ import type { ComplaintListItem } from "@/lib/admin-actions";
 import type { ComplaintStatus } from "@/lib/constants";
 import { complaintStatuses } from "@/lib/constants";
 import { statusBadge } from "@/components/ui";
+import { ComplaintRealtime } from "@/components/complaint-realtime";
 import {
   ComplaintPipeline,
   StatusDonut,
@@ -123,6 +124,8 @@ export default async function ComplaintsPage({
 
   return (
     <div className="space-y-6">
+      <ComplaintRealtime />
+
       {/* Page heading */}
       <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
 

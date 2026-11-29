@@ -6,6 +6,7 @@ import { getZonalComplaintDetail } from "@/lib/zonal-actions";
 import { createClient } from "@/lib/supabase/server";
 import { isDevMode } from "@/lib/config";
 import { statusBadge } from "@/components/ui";
+import { ComplaintRealtime } from "@/components/complaint-realtime";
 import {
   LifecycleStepper,
   SlaProgress,
@@ -102,6 +103,8 @@ export default async function ZonalComplaintDetailPage({
 
   return (
     <div className="space-y-6 pb-12">
+      <ComplaintRealtime />
+
       <Link
         href={`/${locale}/zonal/complaints`}
         className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
