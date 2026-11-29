@@ -7,7 +7,6 @@ import { routing } from "@/i18n/routing";
 import "@/app/globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { DevBanner } from "@/components/dev-banner";
 
 const mukta = Mukta_Malar({
   variable: "--font-mukta",
@@ -61,7 +60,6 @@ export default async function LocaleLayout({
     >
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider messages={messages}>
-          <DevBanner />
           <SiteHeader locale={locale} />
           <main className="flex-1">{children}</main>
           <SiteFooter />
