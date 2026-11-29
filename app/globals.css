@@ -24,10 +24,10 @@ body {
       rgba(247, 244, 240, 0.9)
     ),
     url("/hero.png");
-  background-position: center center;
+  background-position: center top;
   background-repeat: no-repeat;
-  background-attachment: fixed;
-  background-size: cover;
+  background-attachment: scroll;
+  background-size: min(100%, 1200px) auto;
   color: var(--color-foreground);
   font-family: var(--font-sans);
 }
