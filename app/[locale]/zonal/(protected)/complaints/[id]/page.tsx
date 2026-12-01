@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getZonalComplaintDetail } from "@/lib/zonal-actions";
 import { createClient } from "@/lib/supabase/server";
+import { COMPLAINT_BUCKET } from "@/lib/constants";
 import { isDevMode } from "@/lib/config";
 import { statusBadge } from "@/components/ui";
 import {
@@ -41,7 +42,7 @@ async function getSignedUrl(
   path: string
 ): Promise<string | null> {
   const { data } = await supabase.storage
-    .from("complaint-photos")
+    .from(COMPLAINT_BUCKET)
     .createSignedUrl(path, 3600);
   return data?.signedUrl ?? null;
 }
