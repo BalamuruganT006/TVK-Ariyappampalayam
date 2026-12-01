@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import imageCompression from "browser-image-compression";
 import { createClient } from "@/lib/supabase/client";
 import { addProofPhoto } from "@/lib/admin-actions";
+import { COMPLAINT_BUCKET } from "@/lib/constants";
 import { Button } from "@/components/ui";
 
 interface ProofPhotoUploadProps {
@@ -54,7 +55,7 @@ export function ProofPhotoUpload({ complaintId, wardId }: ProofPhotoUploadProps)
       // Upload to Supabase Storage
       const supabase = createClient();
       const { error: uploadError } = await supabase.storage
-        .from("complaint-photos")
+        .from(COMPLAINT_BUCKET)
         .upload(storagePath, compressed, {
           contentType: "image/jpeg",
           upsert: false,
