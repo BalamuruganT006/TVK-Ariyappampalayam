@@ -1,6 +1,6 @@
 import "server-only";
 
-import { emailProvider, hasResend } from "@/lib/config";
+import { hasResend } from "@/lib/config";
 
 export interface EmailMessage {
   to: string | string[];

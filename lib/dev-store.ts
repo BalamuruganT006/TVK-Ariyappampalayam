@@ -63,7 +63,6 @@ function devGenerateTicketNo(store: DevStore, year: number): string {
 const globalStore = globalThis as unknown as Record<string, DevStore | undefined>;
 
 const isoAgo = (hours: number) => new Date(Date.now() - hours * HOUR).toISOString();
-const isoIn = (hours: number) => new Date(Date.now() + hours * HOUR).toISOString();
 
 const proofSvg = (label: string) =>
   `data:image/svg+xml;utf8,${encodeURIComponent(
@@ -316,8 +315,15 @@ export function resetDevStore(): DevStore {
 }
 
 export function devSession(staff: DevStaff): StaffSession {
-  const { password: _password, ...session } = staff;
-  return session;
+  return {
+    id: staff.id,
+    email: staff.email,
+    name: staff.name,
+    role: staff.role,
+    ward_id: staff.ward_id,
+    zone_id: staff.zone_id,
+    active: staff.active,
+  };
 }
 
 export function devFindStaff(email: string, password: string): DevStaff | null {
