@@ -6,6 +6,12 @@ import { useRouter } from "@/i18n/navigation";
 import imageCompression from "browser-image-compression";
 import { submitComplaint } from "@/lib/actions";
 import { hasSupabase, isDevMode, turnstileSiteKey } from "@/lib/config";
+import {
+  actionErrorKey,
+  normalizeIndianPhone,
+  safeActionError,
+  validatePhotoFile,
+} from "@/lib/stability";
 import { createClient } from "@/lib/supabase/client";
 import { COMPLAINT_BUCKET, MAX_PHOTOS, MAX_PHOTO_MB } from "@/lib/constants";
 import type { WardOption } from "@/lib/wards";
@@ -91,6 +97,10 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
     const next = [...photos];
     for (const file of Array.from(files)) {
       if (next.length >= MAX_PHOTOS) break;
+      if (!validatePhotoFile(file)) {
+        setErrors((prev) => ({ ...prev, photos: errKey("error") }));
+        continue;
+      }
       let processed = file;
       if (devMode || file.size > MAX_PHOTO_MB * 1024 * 1024) {
         processed = await imageCompression(file, {
@@ -121,10 +131,10 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const nextErrors: Record<string, string> = {};
+    const normalizedPhone = normalizeIndianPhone(phone);
 
     if (!name.trim()) nextErrors.name = errKey("name");
-    if (!/^[6-9]\d{9}$/.test(phone))
-      nextErrors.phone = errKey("phoneInvalid");
+    if (!normalizedPhone) nextErrors.phone = errKey("phoneInvalid");
     if (!wardId) nextErrors.wardId = errKey("wardRequired");
     if (!category) nextErrors.category = errKey("categoryRequired");
     if (description.trim().length < 15)
@@ -144,7 +154,7 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
       const paths = await uploadPhotos();
       const res = await submitComplaint({
         name: name.trim(),
-        phone,
+        phone: normalizedPhone,
         ward_id: wardId,
         category,
         description: description.trim(),
@@ -155,7 +165,10 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
         turnstileToken: turnstileToken ?? undefined,
       });
       if (!res.ok) {
-        setErrors((prev) => ({ ...prev, form: errKey(res.error) }));
+        setErrors((prev) => ({
+          ...prev,
+          form: errKey(actionErrorKey(res.error)),
+        }));
         setTurnstileToken(null);
         setTurnstileReset((n) => n + 1);
         return;
@@ -165,10 +178,7 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
     } catch (err) {
       setErrors((prev) => ({
         ...prev,
-        form:
-          err instanceof Error && err.message === "notConfigured"
-            ? errKey("notConfigured")
-            : tCommon("error"),
+        form: errKey(safeActionError(err)),
       }));
       setTurnstileToken(null);
       setTurnstileReset((n) => n + 1);

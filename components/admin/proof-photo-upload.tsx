@@ -5,6 +5,11 @@ import { useTranslations } from "next-intl";
 import imageCompression from "browser-image-compression";
 import { createClient } from "@/lib/supabase/client";
 import { addProofPhoto } from "@/lib/admin-actions";
+import {
+  actionErrorKey,
+  safeActionError,
+  validatePhotoFile,
+} from "@/lib/stability";
 import { Button } from "@/components/ui";
 
 interface ProofPhotoUploadProps {
@@ -15,6 +20,7 @@ interface ProofPhotoUploadProps {
 
 export function ProofPhotoUpload({ complaintId, wardId }: ProofPhotoUploadProps) {
   const t = useTranslations("admin.detail");
+  const tCommon = useTranslations("common");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -27,6 +33,11 @@ export function ProofPhotoUpload({ complaintId, wardId }: ProofPhotoUploadProps)
     if (!file) return;
 
     setError(null);
+    if (!validatePhotoFile(file)) {
+      e.target.value = "";
+      setError(tCommon("error"));
+      return;
+    }
     setSelectedFile(file);
 
     // Generate preview
@@ -61,21 +72,23 @@ export function ProofPhotoUpload({ complaintId, wardId }: ProofPhotoUploadProps)
         });
 
       if (uploadError) {
-        setError(uploadError.message);
+        setError(tCommon("error"));
         return;
       }
 
       // Record in database
       const result = await addProofPhoto(complaintId, storagePath);
       if (!result.ok) {
-        setError(result.error);
+        const key = actionErrorKey(result.error);
+        setError(key === "proofRequired" ? t("proofRequired") : tCommon("error"));
         return;
       }
 
       // Success — reload the page so the server component re-fetches data
       window.location.reload();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
+      const key = safeActionError(err);
+      setError(key === "proofRequired" ? t("proofRequired") : tCommon("error"));
     } finally {
       setBusy(false);
     }

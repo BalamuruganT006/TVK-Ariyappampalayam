@@ -4,6 +4,7 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { hasSupabase, isDevMode } from "@/lib/config";
+import { validateProofPhotoPath } from "@/lib/stability";
 import { requireStaff, signInStaff, signOutStaff } from "@/lib/auth";
 import {
   devAddProofPhoto,
@@ -674,6 +675,11 @@ export async function addProofPhoto(
   if (!session) return { ok: false, error: "unauthorized" };
   if (!session.ward_id) return { ok: false, error: "noWard" };
   if (!photoPath.trim()) return { ok: false, error: "error" };
+  if (
+    !validateProofPhotoPath(photoPath.trim(), session.ward_id, complaintId)
+  ) {
+    return { ok: false, error: "error" };
+  }
 
   if (isDevMode()) {
     const complaint = devComplaintById(complaintId);

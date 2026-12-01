@@ -8,6 +8,7 @@ import {
   trackByTicketSchema,
 } from "@/lib/validation";
 import { MAX_PHOTOS } from "@/lib/constants";
+import { validateComplaintPhotoPath } from "@/lib/stability";
 import {
   hasSupabase,
   hasTurnstile,
@@ -85,6 +86,14 @@ export async function submitComplaint(
   );
   if (photoUrls.length < 1 || photoUrls.length > MAX_PHOTOS) {
     return { ok: false, error: "photoRequired" };
+  }
+  if (
+    !isDevMode() &&
+    photoUrls.some(
+      (url) => !validateComplaintPhotoPath(url, parsed.data.ward_id)
+    )
+  ) {
+    return { ok: false, error: "error" };
   }
   if (parsed.data.lat === null !== (parsed.data.lng === null)) {
     return { ok: false, error: "locationPartial" };

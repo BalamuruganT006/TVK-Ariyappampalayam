@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { categories, complaintStatuses } from "@/lib/constants";
+import { normalizeIndianPhone } from "@/lib/stability";
 
 export const phoneSchema = z
   .string()
@@ -80,8 +81,5 @@ export const statusUpdateSchema = z.object({
 });
 
 export function normalizePhone(raw: string) {
-  let digits = raw.replace(/[^\d+]/g, "");
-  if (digits.startsWith("+91")) digits = digits.slice(3);
-  if (digits.startsWith("91") && digits.length === 12) digits = digits.slice(2);
-  return digits;
+  return normalizeIndianPhone(raw);
 }
