@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { COMPLAINT_BUCKET } from "@/lib/constants";
 import { isDevMode } from "@/lib/config";
 import { statusBadge } from "@/components/ui";
+import { ComplaintRealtime } from "@/components/complaint-realtime";
 import { ComplaintStatusForm } from "@/components/admin/complaint-status-form";
 import { ProofPhotoUpload } from "@/components/admin/proof-photo-upload";
 import {
@@ -106,6 +107,8 @@ export default async function ComplaintDetailPage({
 
   return (
     <div className="space-y-6 pb-12">
+      <ComplaintRealtime />
+
       {/* Back link */}
       <Link
         href={`/${locale}/admin/complaints`}

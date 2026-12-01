@@ -61,6 +61,9 @@ async function main() {
         applied_at timestamptz not null default now()
       )
     `);
+    await client.query(
+      "alter table public._applied_migrations enable row level security"
+    );
 
     const applied = await client.query(
       "select name from public._applied_migrations"
