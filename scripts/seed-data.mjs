@@ -42,7 +42,7 @@ export const seedWards = [
 ];
 
 export const seedStaff = [
-  { key: "super", email: `admin@${APP.emailDomain}`, password: "Admin@2026", name_ta: "மாவட்ட நிர்வாகி", name_en: "District Administrator", role: "super_admin", ward_number: null, zone_key: null },
+  { key: "super", email: "tvkariyappampalayamperur27@gmail.com", password: "Admin@2026", name_ta: "மாவட்ட நிர்வாகி", name_en: "District Administrator", role: "super_admin", ward_number: null, zone_key: null },
   ...seedWards.map((ward) => ({
     key: `ward-${ward.ward_number}`,
     email: wardEmail(ward.ward_number),

@@ -24,7 +24,7 @@ These accounts are defined in `lib/seed.ts:284` and `scripts/seed-data.mjs:44`. 
 
 | Role | Email | Password | Scope |
 | --- | --- | --- | --- |
-| super_admin | admin@ariyappampalayam.tvk | Admin@2026 | district |
+| super_admin | tvkariyappampalayamperur27@gmail.com | Admin@2026 | district |
 | ward_admin | ward1@ariyappampalayam.tvk | Ward1@2026 | Ward 1 |
 | ward_admin | ward2@ariyappampalayam.tvk | Ward2@2026 | Ward 2 |
 | ward_admin | ward3@ariyappampalayam.tvk | Ward3@2026 | Ward 3 |

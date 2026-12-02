@@ -284,7 +284,7 @@ export const zoneEmail = (zoneKey: number) =>
 export const seedStaff: SeedStaff[] = [
   {
     key: "super",
-    email: `admin@${APP.emailDomain}`,
+    email: "tvkariyappampalayamperur27@gmail.com",
     password: "Admin@2026",
     name_ta: "மாவட்ட நிர்வாகம்",
     name_en: "District Administrator",

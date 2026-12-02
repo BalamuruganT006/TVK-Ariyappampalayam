@@ -9,6 +9,8 @@ import {
   bucketForPhotoKind,
   getSignedPhotoUrl,
 } from "../lib/storage.ts";
+import { seedStaff } from "../lib/seed.ts";
+import { seedStaff as mjsSeedStaff } from "./seed-data.mjs";
 import {
   actionErrorKey,
   normalizeIndianPhone,
@@ -223,4 +225,19 @@ test("storage helper routes issue and proof photos to dedicated buckets with fal
   const url = await getSignedPhotoUrl(fakeSupabase, "proof/w1/c1/1.jpg", "proof");
   assert.equal(url, "https://example.test/complaint-photos/proof/w1/c1/1.jpg");
   assert.deepEqual(tried, ["proof-photos", "complaint-photos"]);
+});
+
+test("uses tvkariyappampalayamperur27@gmail.com for super_admin seed and EMAIL_FROM default", () => {
+  const expectedEmail = "tvkariyappampalayamperur27@gmail.com";
+  const tsSuper = seedStaff.find((member) => member.role === "super_admin");
+  const mjsSuper = mjsSeedStaff.find((member) => member.role === "super_admin");
+  assert.equal(tsSuper?.email, expectedEmail);
+  assert.equal(mjsSuper?.email, expectedEmail);
+
+  const emailSrc = readRepoFile("lib/email.ts");
+  assert.match(emailSrc, /Ariyappampalayam Ward Centre <tvkariyappampalayamperur27@gmail\.com>/);
+  assert.doesNotMatch(emailSrc, /no-reply@ariyappampalayam\.tvk/);
+
+  const envExample = readRepoFile(".env.local.example");
+  assert.match(envExample, /EMAIL_FROM="Ariyappampalayam Ward Centre <tvkariyappampalayamperur27@gmail\.com>"/);
 });

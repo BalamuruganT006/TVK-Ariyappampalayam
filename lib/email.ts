@@ -28,6 +28,9 @@ export function textToHtml(text: string): string {
   ).replaceAll("\n", "<br/>")}</div>`;
 }
 
+export const DEFAULT_EMAIL_FROM =
+  "Ariyappampalayam Ward Centre <tvkariyappampalayamperur27@gmail.com>";
+
 export async function sendEmail(message: EmailMessage): Promise<EmailResult> {
   const recipients = Array.isArray(message.to) ? message.to : [message.to];
 
@@ -46,9 +49,7 @@ export async function sendEmail(message: EmailMessage): Promise<EmailResult> {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from:
-          process.env.EMAIL_FROM ??
-          "Ariyappampalayam Ward Centre <no-reply@ariyappampalayam.tvk>",
+        from: process.env.EMAIL_FROM?.trim() || DEFAULT_EMAIL_FROM,
         to: recipients,
         subject: message.subject,
         text: message.text,
