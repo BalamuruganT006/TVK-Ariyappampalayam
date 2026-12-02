@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getZonalComplaintDetail } from "@/lib/zonal-actions";
 import { createClient } from "@/lib/supabase/server";
+import { COMPLAINT_BUCKET } from "@/lib/constants";
 import { isDevMode } from "@/lib/config";
 import { getSignedPhotoUrl } from "@/lib/storage";
 import { statusBadge } from "@/components/ui";
