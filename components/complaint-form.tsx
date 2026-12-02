@@ -13,7 +13,7 @@ import {
   validatePhotoFile,
 } from "@/lib/stability";
 import { createClient } from "@/lib/supabase/client";
-import { COMPLAINT_BUCKET, MAX_PHOTOS, MAX_PHOTO_MB } from "@/lib/constants";
+import { ISSUE_PHOTO_BUCKET, MAX_PHOTOS, MAX_PHOTO_MB } from "@/lib/constants";
 import type { WardOption } from "@/lib/wards";
 import { Button, Field, Select, TextArea, TextInput } from "@/components/ui";
 import { Turnstile } from "@/components/turnstile";
@@ -201,7 +201,7 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
         photo.file
       )}`;
       const { error } = await supabase.storage
-        .from(COMPLAINT_BUCKET)
+        .from(ISSUE_PHOTO_BUCKET)
         .upload(path, photo.file, {
           contentType: photo.file.type || "image/jpeg",
         });

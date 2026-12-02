@@ -121,6 +121,7 @@ export async function submitComplaint(
         error: result.error === "invalidWard" ? "wardRequired" : result.error,
       };
     }
+    revalidatePath("/", "layout");
     return {
       ok: true,
       data: {
@@ -158,7 +159,7 @@ export async function submitComplaint(
   const row = ((data ?? []) as unknown as FileComplaintRow[])[0];
   if (!row) return { ok: false, error: "error" };
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return { ok: true, data: { ticket_no: row.ticket_no, due_at: row.due_at } };
 }
 

@@ -64,9 +64,10 @@ export const COMPLAINTS_PER_PHONE_PER_24H = 3;
 export const OTP_REQUESTS_PER_PHONE_PER_HOUR = 5;
 export const OTP_RESEND_SECONDS = 60;
 
-export const COMPLAINT_BUCKET =
-  process.env.NEXT_PUBLIC_TVK_BUCKET?.trim() ||
-  process.env.NEXT_PUBLIC_SUPABASE_BUCKET?.trim() ||
-  "complaint-photos";
+export {
+  COMPLAINT_BUCKET,
+  ISSUE_PHOTO_BUCKET,
+  PROOF_PHOTO_BUCKET,
+} from "@/lib/storage";
 
 export { seedWards, seedZones, seedStaff, APP } from "@/lib/seed";

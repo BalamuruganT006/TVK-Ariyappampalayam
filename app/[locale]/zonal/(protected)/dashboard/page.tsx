@@ -5,11 +5,14 @@ import {
   getZoneDashboardStats,
   getZoneWardStats,
 } from "@/lib/zonal-actions";
+import { ComplaintRealtime } from "@/components/complaint-realtime";
 import {
   ComplaintPipeline,
   StatusDonut,
   STATUS_COLORS,
 } from "@/components/admin/complaint-visuals";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -61,6 +64,7 @@ export default async function ZonalDashboardPage({
       !statsResult.ok && statsResult.error === "noZone";
     return (
       <div className="mx-auto max-w-lg py-16 text-center">
+        <ComplaintRealtime />
         <p className="text-4xl mb-4" aria-hidden="true">🏛️</p>
         <h1 className="text-xl font-bold text-foreground mb-2">{t("title")}</h1>
         <p className="text-sm text-zinc-500">
@@ -89,6 +93,7 @@ export default async function ZonalDashboardPage({
 
   return (
     <div className="space-y-8">
+      <ComplaintRealtime />
       <div>
         <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
         <p className="mt-1 text-sm text-zinc-500">{t("subtitle")}</p>

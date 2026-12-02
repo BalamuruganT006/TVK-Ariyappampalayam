@@ -1,8 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import imageCompression from "browser-image-compression";
+import { hasSupabase, isDevMode } from "@/lib/config";
+import { PROOF_PHOTO_BUCKET } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 import { addProofPhoto } from "@/lib/admin-actions";
 import {
@@ -18,9 +21,19 @@ interface ProofPhotoUploadProps {
   locale: string;
 }
 
+function readAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
 export function ProofPhotoUpload({ complaintId, wardId }: ProofPhotoUploadProps) {
   const t = useTranslations("admin.detail");
   const tCommon = useTranslations("common");
+  const router = useRouter();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -57,23 +70,30 @@ export function ProofPhotoUpload({ complaintId, wardId }: ProofPhotoUploadProps)
         maxSizeMB: 1,
         maxWidthOrHeight: 1920,
         useWebWorker: true,
+        fileType: "image/jpeg",
       });
 
-      // Build storage path
-      const storagePath = `proof/${wardId}/${complaintId}/${Date.now()}.jpg`;
+      let storagePath: string;
+      if (isDevMode()) {
+        storagePath = await readAsDataUrl(compressed);
+      } else {
+        if (!hasSupabase()) {
+          setError(tCommon("error"));
+          return;
+        }
+        storagePath = `proof/${wardId}/${complaintId}/${Date.now()}.jpg`;
+        const supabase = createClient();
+        const { error: uploadError } = await supabase.storage
+          .from(PROOF_PHOTO_BUCKET)
+          .upload(storagePath, compressed, {
+            contentType: "image/jpeg",
+            upsert: false,
+          });
 
-      // Upload to Supabase Storage
-      const supabase = createClient();
-      const { error: uploadError } = await supabase.storage
-        .from("complaint-photos")
-        .upload(storagePath, compressed, {
-          contentType: "image/jpeg",
-          upsert: false,
-        });
-
-      if (uploadError) {
-        setError(tCommon("error"));
-        return;
+        if (uploadError) {
+          setError(tCommon("error"));
+          return;
+        }
       }
 
       // Record in database
@@ -84,8 +104,8 @@ export function ProofPhotoUpload({ complaintId, wardId }: ProofPhotoUploadProps)
         return;
       }
 
-      // Success — reload the page so the server component re-fetches data
-      window.location.reload();
+      clearSelection();
+      router.refresh();
     } catch (err) {
       const key = safeActionError(err);
       setError(key === "proofRequired" ? t("proofRequired") : tCommon("error"));

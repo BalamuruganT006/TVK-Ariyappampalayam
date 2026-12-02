@@ -16,6 +16,8 @@ import {
   STATUS_COLORS,
 } from "@/components/admin/complaint-visuals";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({
   params,
 }: {

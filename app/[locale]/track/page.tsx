@@ -1,6 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { TrackForm } from "@/components/track-form";
 
+export const dynamic = "force-dynamic";
+
 export default async function TrackPage() {
   const t = await getTranslations("track");
 

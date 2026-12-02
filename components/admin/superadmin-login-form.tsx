@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { superAdminSignIn } from "@/lib/superadmin-actions";
+import { hasSupabase, isDevMode } from "@/lib/config";
+import { createClient } from "@/lib/supabase/client";
 import { Button, Field, TextInput } from "@/components/ui";
 
 interface SuperAdminLoginFormProps {
@@ -33,10 +35,16 @@ export function SuperAdminLoginForm({
     try {
       const result = await superAdminSignIn(email, password);
       if (!result.ok) {
-        setError(t("error"));
+        setError(
+          result.error === "unauthorized" ? t("unauthorizedError") : t("error")
+        );
         return;
       }
+      if (!isDevMode() && hasSupabase()) {
+        await createClient().auth.getSession();
+      }
       router.push(`/${locale}/superadmin/dashboard`);
+      router.refresh();
     } catch {
       setError(t("error"));
     } finally {

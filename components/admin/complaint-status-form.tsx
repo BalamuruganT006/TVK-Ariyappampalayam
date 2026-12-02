@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { updateComplaintStatus } from "@/lib/admin-actions";
 import type { ComplaintStatus } from "@/lib/constants";
@@ -22,6 +23,7 @@ export function ComplaintStatusForm({
 }: ComplaintStatusFormProps) {
   const t = useTranslations("admin.detail");
   const tErr = useTranslations("admin.errors");
+  const router = useRouter();
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +46,9 @@ export function ComplaintStatusForm({
         setError(tErr(key as string) ?? result.error);
         return;
       }
-      window.location.reload();
+      setIsRejecting(false);
+      setRejectionReason("");
+      router.refresh();
     } catch {
       setError(tErr("unauthorized"));
     } finally {

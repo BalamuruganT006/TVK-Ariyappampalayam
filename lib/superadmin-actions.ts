@@ -3,14 +3,22 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { isDevMode } from "@/lib/config";
-import { getStaffSession } from "@/lib/auth";
+import { hasSupabase, isDevMode } from "@/lib/config";
+import { getStaffSession, requireStaff, signInStaff, signOutStaff } from "@/lib/auth";
 import {
+  devComplaintById,
+  devSetComplaintStatus,
   devStats,
   devVisibleComplaints,
   devWardById,
   getDevStore,
 } from "@/lib/dev-store";
+import {
+  buildDevComplaintDetail,
+  hydrateSupabaseComplaintDetail,
+  type ComplaintDetail,
+} from "@/lib/complaint-detail";
+import { normalizePhone, wardUpsertSchema } from "@/lib/validation";
 import type { ComplaintStatus } from "@/lib/constants";
 import type { ActionResult } from "@/lib/actions";
 
@@ -97,35 +105,33 @@ export interface OverallStats {
 // ─── Auth helper ──────────────────────────────────────────────────────────────
 
 async function requireSuperAdmin() {
+  if (isDevMode() || !hasSupabase()) return null;
+  const session = await requireStaff(["super_admin"]);
+  if (!session) return null;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
-
-  const { data } = await supabase
-    .from("users")
-    .select("id, name, role, active")
-    .eq("id", user.id)
-    .single<{ id: string; name: string | null; role: string; active: boolean }>();
-
-  if (!data?.active || data.role !== "super_admin") return null;
-  return { supabase, admin: data };
+  return { supabase, admin: session };
 }
 
 export async function superAdminSignIn(
   email: string,
   password: string
 ): Promise<ActionResult<void>> {
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { ok: false, error: error.message };
+  const result = await signInStaff(email, password);
+  if (!result.ok) {
+    return {
+      ok: false,
+      error: result.error === "notStaff" ? "unauthorized" : "invalidCredentials",
+    };
+  }
+  if (result.role !== "super_admin") {
+    await signOutStaff();
+    return { ok: false, error: "unauthorized" };
+  }
   return { ok: true, data: undefined };
 }
 
 export async function superAdminSignOut(): Promise<ActionResult<void>> {
-  const supabase = await createClient();
-  await supabase.auth.signOut();
+  await signOutStaff();
   return { ok: true, data: undefined };
 }
 
@@ -158,7 +164,9 @@ export async function getOverallStats(): Promise<ActionResult<OverallStats>> {
 
   const { data, error } = await supabase
     .from("complaints")
-    .select("status, due_at, resolved_at, closed_at, created_at");
+    .select("status, due_at, resolved_at, closed_at, created_at")
+    .is("archived_at", null)
+    .eq("is_spam", false);
 
   if (error) return { ok: false, error: "error" };
   const rows = data ?? [];
@@ -291,7 +299,9 @@ export async function getAllWardStats(): Promise<ActionResult<WardStats[]>> {
 
   const { data: complaints, error: cErr } = await supabase
     .from("complaints")
-    .select("ward_id, status, due_at, resolved_at, created_at");
+    .select("ward_id, status, due_at, resolved_at, created_at")
+    .is("archived_at", null)
+    .eq("is_spam", false);
   if (cErr) return { ok: false, error: "error" };
 
   const now = new Date().toISOString();
@@ -392,6 +402,8 @@ export async function getEscalationQueue(): Promise<
       `id, ticket_no, category, status, due_at, created_at,
        wards(ward_number, name_ta, name_en, incharge_name, incharge_phone)`
     )
+    .is("archived_at", null)
+    .eq("is_spam", false)
     .in("status", ["NEW", "ASSIGNED", "IN_PROGRESS"])
     .lt("due_at", now.toISOString())
     .order("due_at", { ascending: true });
@@ -427,12 +439,62 @@ export async function getEscalationQueue(): Promise<
   return { ok: true, data: items };
 }
 
-// ─── Reopen complaint (super admin only) ──────────────────────────────────────
+// ─── Complaint detail & reopen (super admin only) ─────────────────────────────
+
+export async function getSuperAdminComplaintDetail(
+  complaintId: string
+): Promise<ActionResult<ComplaintDetail>> {
+  if (isDevMode()) {
+    const session = await requireStaff(["super_admin"]);
+    if (!session) return { ok: false, error: "unauthorized" };
+    const complaint = devComplaintById(complaintId);
+    if (!complaint) return { ok: false, error: "notFound" };
+    return { ok: true, data: buildDevComplaintDetail(complaint) };
+  }
+
+  const ctx = await requireSuperAdmin();
+  if (!ctx) return { ok: false, error: "unauthorized" };
+  const { supabase } = ctx;
+
+  const { data: complaint, error: cErr } = await supabase
+    .from("complaints")
+    .select("*")
+    .eq("id", complaintId)
+    .single();
+
+  if (cErr || !complaint) return { ok: false, error: "notFound" };
+
+  return {
+    ok: true,
+    data: await hydrateSupabaseComplaintDetail(
+      supabase,
+      complaint as Record<string, unknown>
+    ),
+  };
+}
 
 export async function reopenComplaint(
   complaintId: string,
   note: string
 ): Promise<ActionResult<void>> {
+  if (isDevMode()) {
+    const session = await requireStaff(["super_admin"]);
+    if (!session) return { ok: false, error: "unauthorized" };
+    const complaint = devComplaintById(complaintId);
+    if (!complaint || !["CLOSED", "REJECTED"].includes(complaint.status)) {
+      return { ok: false, error: "invalidTransition" };
+    }
+    devSetComplaintStatus(complaintId, {
+      status: "NEW",
+      note: note.trim() || "Reopened by super admin",
+      actor_id: session.id,
+    });
+    complaint.closed_at = null;
+    complaint.resolved_at = null;
+    revalidatePath("/", "layout");
+    return { ok: true, data: undefined };
+  }
+
   const ctx = await requireSuperAdmin();
   if (!ctx) return { ok: false, error: "unauthorized" };
   const { supabase, admin } = ctx;
@@ -445,14 +507,15 @@ export async function reopenComplaint(
 
   if (error) return { ok: false, error: "error" };
 
-  await supabase.from("complaint_updates").insert({
+  const { error: timelineErr } = await supabase.from("complaint_updates").insert({
     complaint_id: complaintId,
     actor_id: admin.id,
     action: "reopened",
     note: note.trim() || "Reopened by super admin",
   });
+  if (timelineErr) return { ok: false, error: "error" };
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }
 
@@ -496,23 +559,66 @@ export async function createWard(input: {
   incharge_name?: string;
   incharge_phone?: string;
 }): Promise<ActionResult<void>> {
+  const normalizedPhone = input.incharge_phone?.trim()
+    ? normalizePhone(input.incharge_phone)
+    : null;
+  if (input.incharge_phone?.trim() && !normalizedPhone) {
+    return { ok: false, error: "phoneInvalid" };
+  }
+
+  const parsed = wardUpsertSchema.safeParse({
+    ward_number: input.ward_number,
+    name_ta: input.name_ta,
+    name_en: input.name_en,
+    district: input.district,
+    incharge_name: input.incharge_name?.trim() || null,
+    incharge_phone: normalizedPhone,
+  });
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "error" };
+  }
+
+  if (isDevMode()) {
+    const session = await requireStaff(["super_admin"]);
+    if (!session) return { ok: false, error: "unauthorized" };
+    const store = getDevStore();
+    if (store.wards.some((w) => w.ward_number === parsed.data.ward_number)) {
+      return { ok: false, error: "wardNumberExists" };
+    }
+    store.wards.push({
+      id: `ward-${parsed.data.ward_number}`,
+      ward_number: parsed.data.ward_number,
+      name_ta: parsed.data.name_ta,
+      name_en: parsed.data.name_en,
+      district: parsed.data.district,
+      zone_id: null,
+      incharge_name: parsed.data.incharge_name ?? null,
+      incharge_phone: parsed.data.incharge_phone ?? null,
+      secretary2_name: null,
+      secretary2_phone: null,
+      active: true,
+    });
+    revalidatePath("/", "layout");
+    return { ok: true, data: undefined };
+  }
+
   const ctx = await requireSuperAdmin();
   if (!ctx) return { ok: false, error: "unauthorized" };
   const { supabase } = ctx;
 
   const { error } = await supabase.from("wards").insert({
-    ward_number: input.ward_number,
-    name_ta: input.name_ta.trim(),
-    name_en: input.name_en.trim(),
-    district: input.district.trim(),
-    incharge_name: input.incharge_name?.trim() || null,
-    incharge_phone: input.incharge_phone?.trim() || null,
+    ward_number: parsed.data.ward_number,
+    name_ta: parsed.data.name_ta,
+    name_en: parsed.data.name_en,
+    district: parsed.data.district,
+    incharge_name: parsed.data.incharge_name ?? null,
+    incharge_phone: parsed.data.incharge_phone ?? null,
   });
 
   if (error) {
     return { ok: false, error: error.code === "23505" ? "wardNumberExists" : "error" };
   }
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }
 
@@ -527,17 +633,60 @@ export async function updateWard(
     active?: boolean;
   }
 ): Promise<ActionResult<void>> {
+  const cleanUpdates: Record<string, unknown> = {};
+  if (updates.name_ta !== undefined) {
+    const val = updates.name_ta.trim();
+    if (!val) return { ok: false, error: "nameRequired" };
+    cleanUpdates.name_ta = val;
+  }
+  if (updates.name_en !== undefined) {
+    const val = updates.name_en.trim();
+    if (!val) return { ok: false, error: "nameRequired" };
+    cleanUpdates.name_en = val;
+  }
+  if (updates.district !== undefined) {
+    const val = updates.district.trim();
+    if (!val) return { ok: false, error: "districtRequired" };
+    cleanUpdates.district = val;
+  }
+  if (updates.incharge_name !== undefined) {
+    cleanUpdates.incharge_name = updates.incharge_name?.trim() || null;
+  }
+  if (updates.incharge_phone !== undefined) {
+    const raw = updates.incharge_phone?.trim() ?? "";
+    if (raw) {
+      const normalized = normalizePhone(raw);
+      if (!normalized) return { ok: false, error: "phoneInvalid" };
+      cleanUpdates.incharge_phone = normalized;
+    } else {
+      cleanUpdates.incharge_phone = null;
+    }
+  }
+  if (updates.active !== undefined) {
+    cleanUpdates.active = updates.active;
+  }
+
+  if (isDevMode()) {
+    const session = await requireStaff(["super_admin"]);
+    if (!session) return { ok: false, error: "unauthorized" };
+    const ward = devWardById(wardId);
+    if (!ward) return { ok: false, error: "notFound" };
+    Object.assign(ward, cleanUpdates);
+    revalidatePath("/", "layout");
+    return { ok: true, data: undefined };
+  }
+
   const ctx = await requireSuperAdmin();
   if (!ctx) return { ok: false, error: "unauthorized" };
   const { supabase } = ctx;
 
   const { error } = await supabase
     .from("wards")
-    .update(updates)
+    .update(cleanUpdates)
     .eq("id", wardId);
 
   if (error) return { ok: false, error: "error" };
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }
 
@@ -967,7 +1116,7 @@ export async function toggleAdminActive(
     const member = getDevStore().staff.find((s) => s.id === userId);
     if (!member) return { ok: false, error: "error" };
     member.active = active;
-    revalidatePath("/");
+    revalidatePath("/", "layout");
     return { ok: true, data: undefined };
   }
 
@@ -985,7 +1134,7 @@ export async function toggleAdminActive(
     .eq("id", userId);
 
   if (error) return { ok: false, error: "error" };
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }
 
@@ -1009,7 +1158,7 @@ export async function promoteToWardAdmin(
     member.ward_id = wardId;
     member.zone_id = ward?.zone_id ?? null;
     member.active = true;
-    revalidatePath("/");
+    revalidatePath("/", "layout");
     return { ok: true, data: undefined };
   }
 
@@ -1023,7 +1172,7 @@ export async function promoteToWardAdmin(
     .eq("id", userId);
 
   if (error) return { ok: false, error: "error" };
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }
 
@@ -1038,7 +1187,7 @@ export async function promoteToZonalAdmin(
     member.ward_id = null;
     member.zone_id = zoneId;
     member.active = true;
-    revalidatePath("/");
+    revalidatePath("/", "layout");
     return { ok: true, data: undefined };
   }
 
@@ -1052,7 +1201,7 @@ export async function promoteToZonalAdmin(
     .eq("id", userId);
 
   if (error) return { ok: false, error: "error" };
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }
 
@@ -1066,7 +1215,7 @@ export async function promoteToSuperAdmin(
     member.ward_id = null;
     member.zone_id = null;
     member.active = true;
-    revalidatePath("/");
+    revalidatePath("/", "layout");
     return { ok: true, data: undefined };
   }
 
@@ -1080,7 +1229,7 @@ export async function promoteToSuperAdmin(
     .eq("id", userId);
 
   if (error) return { ok: false, error: "error" };
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }
 
@@ -1092,28 +1241,6 @@ export async function exportComplaintsCsv(filters?: {
   from?: string;
   to?: string;
 }): Promise<ActionResult<string>> {
-  const ctx = await requireSuperAdmin();
-  if (!ctx) return { ok: false, error: "unauthorized" };
-  const { supabase } = ctx;
-
-  let query = supabase
-    .from("complaints")
-    .select(
-      `ticket_no, category, status, citizen_name, created_at, due_at,
-       resolved_at, closed_at, rejection_reason,
-       wards(ward_number, name_en)`
-    )
-    .order("created_at", { ascending: false })
-    .limit(5000);
-
-  if (filters?.wardId) query = query.eq("ward_id", filters.wardId);
-  if (filters?.status) query = query.eq("status", filters.status);
-  if (filters?.from) query = query.gte("created_at", filters.from);
-  if (filters?.to) query = query.lte("created_at", filters.to);
-
-  const { data, error } = await query;
-  if (error) return { ok: false, error: "error" };
-
   const headers = [
     "Ticket",
     "Ward",
@@ -1127,22 +1254,78 @@ export async function exportComplaintsCsv(filters?: {
     "Rejection Reason",
   ];
 
+  const toCsvLine = (cells: Array<string | number | null | undefined>) =>
+    cells.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",");
+
+  if (isDevMode()) {
+    const session = await requireStaff(["super_admin"]);
+    if (!session) return { ok: false, error: "unauthorized" };
+    let list = devVisibleComplaints();
+    if (filters?.wardId) list = list.filter((c) => c.ward_id === filters.wardId);
+    if (filters?.status) list = list.filter((c) => c.status === filters.status);
+    if (filters?.from) list = list.filter((c) => c.created_at >= filters.from!);
+    if (filters?.to) list = list.filter((c) => c.created_at <= filters.to!);
+
+    const rows = list
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .slice(0, 5000)
+      .map((row) => {
+        const ward = devWardById(row.ward_id);
+        return toCsvLine([
+          row.ticket_no,
+          ward ? `${ward.ward_number} – ${ward.name_en}` : "",
+          row.category,
+          row.status,
+          row.citizen_name,
+          row.created_at,
+          row.due_at,
+          row.resolved_at ?? "",
+          row.closed_at ?? "",
+          row.rejection_reason ?? "",
+        ]);
+      });
+
+    return { ok: true, data: [headers.join(","), ...rows].join("\n") };
+  }
+
+  const ctx = await requireSuperAdmin();
+  if (!ctx) return { ok: false, error: "unauthorized" };
+  const { supabase } = ctx;
+
+  let query = supabase
+    .from("complaints")
+    .select(
+      `ticket_no, category, status, citizen_name, created_at, due_at,
+       resolved_at, closed_at, rejection_reason,
+       wards(ward_number, name_en)`
+    )
+    .is("archived_at", null)
+    .eq("is_spam", false)
+    .order("created_at", { ascending: false })
+    .limit(5000);
+
+  if (filters?.wardId) query = query.eq("ward_id", filters.wardId);
+  if (filters?.status) query = query.eq("status", filters.status);
+  if (filters?.from) query = query.gte("created_at", filters.from);
+  if (filters?.to) query = query.lte("created_at", filters.to);
+
+  const { data, error } = await query;
+  if (error) return { ok: false, error: "error" };
+
   const rows = (data ?? []).map((row) => {
     const ward = (row.wards as unknown as Record<string, unknown> | null) ?? {};
-    return [
-      row.ticket_no,
+    return toCsvLine([
+      row.ticket_no as string,
       ward.ward_number ? `${ward.ward_number} – ${ward.name_en}` : "",
-      row.category,
-      row.status,
-      row.citizen_name,
-      row.created_at,
-      row.due_at,
-      row.resolved_at ?? "",
-      row.closed_at ?? "",
-      row.rejection_reason ?? "",
-    ]
-      .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
-      .join(",");
+      row.category as string,
+      row.status as string,
+      row.citizen_name as string,
+      row.created_at as string,
+      row.due_at as string,
+      (row.resolved_at as string | null) ?? "",
+      (row.closed_at as string | null) ?? "",
+      (row.rejection_reason as string | null) ?? "",
+    ]);
   });
 
   const csv = [headers.join(","), ...rows].join("\n");

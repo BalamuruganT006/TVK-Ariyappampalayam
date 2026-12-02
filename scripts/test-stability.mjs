@@ -1,5 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import {
+  COMPLAINT_BUCKET,
+  ISSUE_PHOTO_BUCKET,
+  PROOF_PHOTO_BUCKET,
+  bucketForPhotoKind,
+  getSignedPhotoUrl,
+} from "../lib/storage.ts";
 import {
   actionErrorKey,
   normalizeIndianPhone,
@@ -9,6 +18,10 @@ import {
   validatePhotoName,
   validateProofPhotoPath,
 } from "../lib/stability.ts";
+
+function readRepoFile(relativePath) {
+  return readFileSync(resolve(process.cwd(), relativePath), "utf8");
+}
 
 test("normalizes Indian phone numbers to ten digits", () => {
   assert.equal(normalizeIndianPhone("+91 98765 43210"), "9876543210");
@@ -117,4 +130,97 @@ test("maps action errors to known keys and hides raw messages", () => {
   assert.equal(actionErrorKey(null), "error");
   assert.equal(safeActionError(new Error("duplicate key value violates unique constraint")), "error");
   assert.equal(safeActionError(new Error("notConfigured")), "notConfigured");
+});
+
+test("dynamic rendering and realtime subscriptions are wired across all dashboards and track", () => {
+  const dashboardRoutes = [
+    "app/[locale]/admin/(protected)/dashboard/page.tsx",
+    "app/[locale]/admin/(protected)/complaints/page.tsx",
+    "app/[locale]/admin/(protected)/complaints/[id]/page.tsx",
+    "app/[locale]/zonal/(protected)/dashboard/page.tsx",
+    "app/[locale]/zonal/(protected)/complaints/page.tsx",
+    "app/[locale]/zonal/(protected)/complaints/[id]/page.tsx",
+    "app/[locale]/zonal/(protected)/escalations/page.tsx",
+    "app/[locale]/superadmin/(protected)/dashboard/page.tsx",
+    "app/[locale]/superadmin/(protected)/escalations/page.tsx",
+    "app/[locale]/superadmin/(protected)/analytics/page.tsx",
+    "app/[locale]/superadmin/(protected)/wards/page.tsx",
+    "app/[locale]/superadmin/(protected)/reports/page.tsx",
+    "app/[locale]/superadmin/(protected)/complaints/[id]/page.tsx",
+  ];
+
+  for (const route of dashboardRoutes) {
+    const src = readRepoFile(route);
+    assert.match(src, /export const dynamic = ["']force-dynamic["']/, `${route} missing force-dynamic`);
+    assert.match(src, /<ComplaintRealtime/, `${route} missing ComplaintRealtime`);
+  }
+
+  for (const publicRoute of [
+    "app/[locale]/file/page.tsx",
+    "app/[locale]/track/page.tsx",
+    "app/[locale]/wards/page.tsx",
+    "app/[locale]/superadmin/login/page.tsx",
+  ]) {
+    const src = readRepoFile(publicRoute);
+    assert.match(src, /export const dynamic = ["']force-dynamic["']/, `${publicRoute} missing force-dynamic`);
+  }
+
+  assert.match(readRepoFile("components/track-form.tsx"), /subscribeToTicketUpdates/);
+});
+
+test("server actions revalidate layout cache instead of bare root path", () => {
+  for (const file of ["lib/actions.ts", "lib/admin-actions.ts", "lib/superadmin-actions.ts"]) {
+    const src = readRepoFile(file);
+    assert.doesNotMatch(src, /revalidatePath\(["']\/["']\)/, `${file} uses bare revalidatePath("/")`);
+  }
+});
+
+test("0008_realtime_and_storage migration is strictly additive and non-destructive", () => {
+  const sql = readRepoFile("db/migrations/0008_realtime_and_storage.sql");
+  const forbidden = /\b(drop\s+table|drop\s+column|truncate|delete\s+from)\b/i;
+  assert.doesNotMatch(sql, forbidden);
+  assert.match(sql, /'complaint-photos'/);
+  assert.match(sql, /supabase_realtime/);
+  assert.match(sql, /broadcast_complaint_realtime/);
+  assert.doesNotMatch(sql, /citizen_phone/);
+});
+
+test("0009_photo_buckets_and_staff_rls migration adds all photo buckets and staff insert policies", () => {
+  const sql = readRepoFile("db/migrations/0009_photo_buckets_and_staff_rls.sql");
+  const forbidden = /\b(drop\s+table|drop\s+column|truncate|delete\s+from)\b/i;
+  assert.doesNotMatch(sql, forbidden);
+  assert.match(sql, /'complaint-photos'/);
+  assert.match(sql, /'issue-photos'/);
+  assert.match(sql, /'proof-photos'/);
+  assert.match(sql, /photos_insert_staff/);
+  assert.match(sql, /updates_insert_staff/);
+});
+
+test("storage helper routes issue and proof photos to dedicated buckets with fallback", async () => {
+  assert.equal(COMPLAINT_BUCKET, "complaint-photos");
+  assert.equal(ISSUE_PHOTO_BUCKET, "issue-photos");
+  assert.equal(PROOF_PHOTO_BUCKET, "proof-photos");
+  assert.equal(bucketForPhotoKind("issue"), "issue-photos");
+  assert.equal(bucketForPhotoKind("proof"), "proof-photos");
+
+  const tried = [];
+  const fakeSupabase = {
+    storage: {
+      from(bucket) {
+        tried.push(bucket);
+        return {
+          async createSignedUrl(path) {
+            if (bucket === "complaint-photos") {
+              return { data: { signedUrl: `https://example.test/${bucket}/${path}` }, error: null };
+            }
+            return { data: null, error: { message: "Object not found" } };
+          },
+        };
+      },
+    },
+  };
+
+  const url = await getSignedPhotoUrl(fakeSupabase, "proof/w1/c1/1.jpg", "proof");
+  assert.equal(url, "https://example.test/complaint-photos/proof/w1/c1/1.jpg");
+  assert.deepEqual(tried, ["proof-photos", "complaint-photos"]);
 });

@@ -1,8 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { listAllWards } from "@/lib/superadmin-actions";
+import { ComplaintRealtime } from "@/components/complaint-realtime";
 import { AddWardForm, WardEditForm } from "@/components/admin/ward-edit-form";
 import { ProcessStrip } from "@/components/admin/complaint-visuals";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -31,6 +34,7 @@ export default async function WardsPage({
 
   return (
     <div className="space-y-6">
+      <ComplaintRealtime />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
         <AddWardForm />

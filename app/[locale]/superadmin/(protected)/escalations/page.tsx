@@ -2,7 +2,10 @@ import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getEscalationQueue } from "@/lib/superadmin-actions";
+import { ComplaintRealtime } from "@/components/complaint-realtime";
 import { ComplaintPipeline } from "@/components/admin/complaint-visuals";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -53,6 +56,7 @@ export default async function EscalationsPage({
 
   return (
     <div className="space-y-6">
+      <ComplaintRealtime />
       <div>
         <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
         <p className="mt-1 text-sm text-zinc-500">{t("subtitle")}</p>
@@ -112,7 +116,7 @@ export default async function EscalationsPage({
 
                   {/* Right: view link */}
                   <Link
-                    href={`/${locale}/admin/complaints/${item.id}`}
+                    href={`/${locale}/superadmin/complaints/${item.id}`}
                     className="min-tap inline-flex items-center justify-center rounded-lg border border-primary/30 px-4 text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-primary/5"
                   >
                     {t("viewComplaint")} →

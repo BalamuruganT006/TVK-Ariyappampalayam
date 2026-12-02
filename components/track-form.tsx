@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { trackComplaint } from "@/lib/actions";
 import { hasSupabase, isDevMode } from "@/lib/config";
-import { COMPLAINT_BUCKET } from "@/lib/constants";
+import { getSignedPhotoUrl } from "@/lib/storage";
+import { subscribeToTicketUpdates } from "@/lib/realtime";
 import { createClient } from "@/lib/supabase/client";
 import type { TrackResult } from "@/lib/types";
 import { Badge, Button, Field, TextInput } from "@/components/ui";
@@ -26,6 +27,72 @@ export function TrackForm() {
   const [result, setResult] = useState<TrackResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [proofUrls, setProofUrls] = useState<string[]>([]);
+  const activeTicketRef = useRef<string | null>(null);
+
+  const resolveProofUrls = useCallback(async (paths: string[]) => {
+    if (paths.length === 0) return [];
+    if (isDevMode() || !hasSupabase()) {
+      return paths;
+    }
+    const supabase = createClient();
+    const urls = await Promise.all(
+      paths.map((path) => getSignedPhotoUrl(supabase, path, "proof"))
+    );
+    return urls.filter((url): url is string => Boolean(url));
+  }, []);
+
+  const refreshActiveTicket = useCallback(async () => {
+    const ticketNo = activeTicketRef.current;
+    if (!ticketNo) return;
+
+    const res = await trackComplaint({ ticket: ticketNo });
+    if (!res.ok || activeTicketRef.current !== ticketNo) return;
+
+    setResult(res.data);
+    const urls = await resolveProofUrls(res.data.proof_photos);
+    if (activeTicketRef.current === ticketNo) {
+      setProofUrls(urls);
+    }
+  }, [resolveProofUrls]);
+
+  useEffect(() => {
+    const ticketNo = result?.ticket_no ?? null;
+    activeTicketRef.current = ticketNo;
+    if (!ticketNo || isDevMode() || !hasSupabase()) return;
+
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const scheduleRefresh = () => {
+      if (refreshTimer !== null) return;
+      refreshTimer = setTimeout(() => {
+        refreshTimer = null;
+        void refreshActiveTicket();
+      }, 200);
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        scheduleRefresh();
+      }
+    };
+
+    const unsubscribe = subscribeToTicketUpdates(
+      createClient(),
+      ticketNo,
+      scheduleRefresh,
+      true
+    );
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("online", scheduleRefresh);
+
+    return () => {
+      if (refreshTimer !== null) clearTimeout(refreshTimer);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("online", scheduleRefresh);
+      unsubscribe();
+    };
+  }, [result?.ticket_no, refreshActiveTicket]);
 
   const search = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,6 +100,7 @@ export function TrackForm() {
     setError(null);
     setResult(null);
     setProofUrls([]);
+    activeTicketRef.current = null;
 
     const input =
       mode === "ticket"
@@ -47,23 +115,9 @@ export function TrackForm() {
       return;
     }
 
+    activeTicketRef.current = res.data.ticket_no;
     setResult(res.data);
-    if (res.data.proof_photos.length > 0) {
-      if (isDevMode() || !hasSupabase()) {
-        setProofUrls(res.data.proof_photos);
-        return;
-      }
-      const supabase = createClient();
-      const urls = await Promise.all(
-        res.data.proof_photos.map(async (path) => {
-          const { data, error: signError } = await supabase.storage
-            .from(COMPLAINT_BUCKET)
-            .createSignedUrl(path, 3600);
-          return signError ? "" : data.signedUrl;
-        })
-      );
-      setProofUrls(urls.filter(Boolean));
-    }
+    setProofUrls(await resolveProofUrls(res.data.proof_photos));
   };
 
   const errorMessage = (key: string) => {

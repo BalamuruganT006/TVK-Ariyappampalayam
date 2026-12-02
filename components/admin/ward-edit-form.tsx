@@ -218,7 +218,7 @@ export function WardEditForm({ wardId, initial }: WardEditFormProps) {
 
     setBusy(true);
     try {
-      await updateWard(wardId, {
+      const result = await updateWard(wardId, {
         name_ta: form.name_ta,
         name_en: form.name_en,
         district: form.district,
@@ -226,6 +226,10 @@ export function WardEditForm({ wardId, initial }: WardEditFormProps) {
         incharge_phone: form.incharge_phone || null,
         active: form.active,
       });
+      if (!result.ok) {
+        setPhoneError("Enter a valid 10-digit phone number");
+        return;
+      }
       setEditing(false);
       router.refresh();
     } finally {

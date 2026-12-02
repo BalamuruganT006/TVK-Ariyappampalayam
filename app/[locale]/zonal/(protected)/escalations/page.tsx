@@ -2,7 +2,10 @@ import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getZoneEscalations } from "@/lib/zonal-actions";
+import { ComplaintRealtime } from "@/components/complaint-realtime";
 import { ComplaintPipeline } from "@/components/admin/complaint-visuals";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -52,6 +55,7 @@ export default async function ZonalEscalationsPage({
 
   return (
     <div className="space-y-6">
+      <ComplaintRealtime />
       <div>
         <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
         <p className="mt-1 text-sm text-zinc-500">{t("subtitle")}</p>

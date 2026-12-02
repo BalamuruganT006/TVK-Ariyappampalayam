@@ -1,11 +1,14 @@
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { getOverallStats, getAllWardStats } from "@/lib/superadmin-actions";
+import { ComplaintRealtime } from "@/components/complaint-realtime";
 import {
   ComplaintPipeline,
   StatusDonut,
   STATUS_COLORS,
 } from "@/components/admin/complaint-visuals";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -105,6 +108,7 @@ export default async function SuperAdminDashboardPage({
 
   return (
     <div className="space-y-8">
+      <ComplaintRealtime />
       <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
 
       {/* Summary cards */}

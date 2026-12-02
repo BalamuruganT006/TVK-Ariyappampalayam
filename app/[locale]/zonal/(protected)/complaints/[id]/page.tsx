@@ -5,12 +5,15 @@ import type { Metadata } from "next";
 import { getZonalComplaintDetail } from "@/lib/zonal-actions";
 import { createClient } from "@/lib/supabase/server";
 import { isDevMode } from "@/lib/config";
+import { getSignedPhotoUrl } from "@/lib/storage";
 import { statusBadge } from "@/components/ui";
 import { ComplaintRealtime } from "@/components/complaint-realtime";
 import {
   LifecycleStepper,
   SlaProgress,
 } from "@/components/admin/complaint-visuals";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -35,16 +38,6 @@ function formatDate(dateStr: string, locale: string) {
 function redactPhone(phone: string): string {
   if (phone.length <= 5) return "*".repeat(phone.length);
   return phone.slice(0, phone.length - 5) + "*****";
-}
-
-async function getSignedUrl(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  path: string
-): Promise<string | null> {
-  const { data } = await supabase.storage
-    .from("complaint-photos")
-    .createSignedUrl(path, 3600);
-  return data?.signedUrl ?? null;
 }
 
 export default async function ZonalComplaintDetailPage({
@@ -89,10 +82,10 @@ export default async function ZonalComplaintDetailPage({
   } else {
     const supabase = await createClient();
     issuePhotoUrls = await Promise.all(
-      issuePhotos.map((p) => getSignedUrl(supabase, p.url))
+      issuePhotos.map((p) => getSignedPhotoUrl(supabase, p.url, "issue"))
     );
     proofPhotoUrls = await Promise.all(
-      proofPhotos.map((p) => getSignedUrl(supabase, p.url))
+      proofPhotos.map((p) => getSignedPhotoUrl(supabase, p.url, "proof"))
     );
   }
 

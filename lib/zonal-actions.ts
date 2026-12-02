@@ -7,13 +7,13 @@ import { requireStaff } from "@/lib/auth";
 import {
   devComplaintById,
   devComplaintsForZone,
-  devPhotosFor,
-  devStaffById,
-  devUpdatesFor,
   devWardById,
   devWardsForZone,
-  devZoneById,
 } from "@/lib/dev-store";
+import {
+  buildDevComplaintDetail,
+  hydrateSupabaseComplaintDetail,
+} from "@/lib/complaint-detail";
 import type { ComplaintStatus } from "@/lib/constants";
 import type { ActionResult } from "@/lib/actions";
 import type { StaffSession } from "@/lib/types";
@@ -183,7 +183,9 @@ export async function getZoneDashboardStats(): Promise<ActionResult<ZonalStats>>
   const { data, error } = await supabase
     .from("complaints")
     .select("status, due_at, resolved_at")
-    .in("ward_id", wardIds);
+    .in("ward_id", wardIds)
+    .is("archived_at", null)
+    .eq("is_spam", false);
 
   if (error) return { ok: false, error: "error" };
   return { ok: true, data: summarize(data ?? []) };
@@ -273,6 +275,8 @@ export async function listZoneComplaints(filters?: {
       { count: "exact" }
     )
     .in("ward_id", scopedWardIds)
+    .is("archived_at", null)
+    .eq("is_spam", false)
     .order("due_at", { ascending: true })
     .range(from, to);
 
@@ -406,7 +410,9 @@ export async function getZoneWardStats(): Promise<
     const { data } = await supabase
       .from("complaints")
       .select("ward_id, status, due_at, resolved_at, created_at")
-      .in("ward_id", wardIds);
+      .in("ward_id", wardIds)
+      .is("archived_at", null)
+      .eq("is_spam", false);
     complaints = data ?? [];
   }
 
@@ -516,6 +522,8 @@ export async function getZoneEscalations(): Promise<
        wards(ward_number, name_ta, name_en, incharge_name, incharge_phone)`
     )
     .in("ward_id", wardIds)
+    .is("archived_at", null)
+    .eq("is_spam", false)
     .in("status", ["NEW", "ASSIGNED", "IN_PROGRESS"])
     .lt("due_at", now.toISOString())
     .order("due_at", { ascending: true });
@@ -553,66 +561,6 @@ export async function getZoneEscalations(): Promise<
 
 // ─── Complaint detail ─────────────────────────────────────────────────────────
 
-function buildDevDetail(
-  complaint: NonNullable<ReturnType<typeof devComplaintById>>
-): ComplaintDetail {
-  const ward = devWardById(complaint.ward_id);
-  const zone = ward?.zone_id ? devZoneById(ward.zone_id) : null;
-  const photos = devPhotosFor(complaint.id);
-  const updates = devUpdatesFor(complaint.id);
-  const assignedTo = complaint.assigned_to
-    ? devStaffById(complaint.assigned_to)
-    : null;
-
-  return {
-    id: complaint.id,
-    ticket_no: complaint.ticket_no,
-    ward_id: complaint.ward_id,
-    category: complaint.category,
-    description: complaint.description,
-    citizen_name: complaint.citizen_name,
-    citizen_phone: complaint.citizen_phone,
-    lat: complaint.lat,
-    lng: complaint.lng,
-    address_text: complaint.address_text,
-    status: complaint.status,
-    priority: complaint.priority,
-    created_at: complaint.created_at,
-    due_at: complaint.due_at,
-    resolved_at: complaint.resolved_at,
-    closed_at: complaint.closed_at,
-    rejection_reason: complaint.rejection_reason,
-    assigned_to: complaint.assigned_to,
-    assigned_to_name: assignedTo?.name ?? null,
-    ward_number: ward?.ward_number ?? 0,
-    ward_name_ta: ward?.name_ta ?? "",
-    ward_name_en: ward?.name_en ?? "",
-    secretary_name: ward?.incharge_name ?? null,
-    secretary_phone: ward?.incharge_phone ?? null,
-    secretary2_name: ward?.secretary2_name ?? null,
-    secretary2_phone: ward?.secretary2_phone ?? null,
-    zone_name_ta: zone?.name_ta ?? null,
-    zone_name_en: zone?.name_en ?? null,
-    zone_incharge_name: zone?.incharge_name ?? null,
-    zone_incharge_phone: zone?.incharge_phone ?? null,
-    photos: photos.map((photo) => ({
-      id: photo.id,
-      url: photo.url,
-      kind: photo.kind,
-      created_at: photo.created_at,
-    })),
-    updates: updates.map((update) => ({
-      id: update.id,
-      action: update.action,
-      note: update.note,
-      created_at: update.created_at,
-      actor_name: update.actor_id
-        ? (devStaffById(update.actor_id)?.name ?? null)
-        : null,
-    })),
-  };
-}
-
 export async function getZonalComplaintDetail(
   complaintId: string
 ): Promise<ActionResult<ComplaintDetail>> {
@@ -626,7 +574,7 @@ export async function getZonalComplaintDetail(
     if (!complaint || !wardIds.includes(complaint.ward_id)) {
       return { ok: false, error: "notFound" };
     }
-    return { ok: true, data: buildDevDetail(complaint) };
+    return { ok: true, data: buildDevComplaintDetail(complaint) };
   }
 
   if (!hasSupabase()) return { ok: false, error: "error" };
@@ -644,108 +592,11 @@ export async function getZonalComplaintDetail(
 
   if (cErr || !complaint) return { ok: false, error: "notFound" };
 
-  const [photosRes, updatesRes, wardRes] = await Promise.all([
-    supabase
-      .from("complaint_photos")
-      .select("id, url, kind, created_at")
-      .eq("complaint_id", complaintId)
-      .order("created_at"),
-    supabase
-      .from("complaint_updates")
-      .select("id, action, note, created_at, actor_id")
-      .eq("complaint_id", complaintId)
-      .order("created_at"),
-    supabase
-      .from("wards")
-      .select(
-        "ward_number, name_ta, name_en, zone_id, incharge_name, incharge_phone, secretary2_name, secretary2_phone"
-      )
-      .eq("id", complaint.ward_id as string)
-      .single(),
-  ]);
-
-  const photos = photosRes.data ?? [];
-  const updates = updatesRes.data ?? [];
-  const ward = (wardRes.data ?? null) as Record<string, unknown> | null;
-
-  let zone: Record<string, unknown> | null = null;
-  if (ward?.zone_id) {
-    const { data } = await supabase
-      .from("zones")
-      .select("name_ta, name_en, incharge_name, incharge_phone")
-      .eq("id", ward.zone_id as string)
-      .single();
-    zone = data;
-  }
-
-  const actorIds = [
-    ...new Set(
-      [
-        ...updates.map((u) => u.actor_id as string | null),
-        complaint.assigned_to as string | null,
-      ].filter(Boolean) as string[]
+  return {
+    ok: true,
+    data: await hydrateSupabaseComplaintDetail(
+      supabase,
+      complaint as Record<string, unknown>
     ),
-  ];
-  let actorMap: Record<string, string> = {};
-  if (actorIds.length > 0) {
-    const { data: actors } = await supabase
-      .from("users")
-      .select("id, name")
-      .in("id", actorIds);
-    actorMap = Object.fromEntries(
-      (actors ?? []).map((a) => [a.id as string, (a.name as string) ?? "Staff"])
-    );
-  }
-
-  const detail: ComplaintDetail = {
-    id: complaint.id as string,
-    ticket_no: complaint.ticket_no as string,
-    ward_id: complaint.ward_id as string,
-    category: complaint.category as string,
-    description: complaint.description as string,
-    citizen_name: complaint.citizen_name as string,
-    citizen_phone: complaint.citizen_phone as string,
-    lat: complaint.lat as number | null,
-    lng: complaint.lng as number | null,
-    address_text: complaint.address_text as string | null,
-    status: complaint.status as ComplaintStatus,
-    priority: complaint.priority as number,
-    created_at: complaint.created_at as string,
-    due_at: complaint.due_at as string,
-    resolved_at: complaint.resolved_at as string | null,
-    closed_at: complaint.closed_at as string | null,
-    rejection_reason: complaint.rejection_reason as string | null,
-    assigned_to: (complaint.assigned_to as string | null) ?? null,
-    assigned_to_name: complaint.assigned_to
-      ? (actorMap[complaint.assigned_to as string] ?? null)
-      : null,
-    ward_number: (ward?.ward_number as number) ?? 0,
-    ward_name_ta: (ward?.name_ta as string) ?? "",
-    ward_name_en: (ward?.name_en as string) ?? "",
-    secretary_name: (ward?.incharge_name as string | null) ?? null,
-    secretary_phone: (ward?.incharge_phone as string | null) ?? null,
-    secretary2_name: (ward?.secretary2_name as string | null) ?? null,
-    secretary2_phone: (ward?.secretary2_phone as string | null) ?? null,
-    zone_name_ta: (zone?.name_ta as string | null) ?? null,
-    zone_name_en: (zone?.name_en as string | null) ?? null,
-    zone_incharge_name: (zone?.incharge_name as string | null) ?? null,
-    zone_incharge_phone: (zone?.incharge_phone as string | null) ?? null,
-    photos: photos.map((p) => ({
-      id: p.id as string,
-      url: p.url as string,
-      kind: p.kind as string,
-      created_at: p.created_at as string,
-    })),
-    updates: updates.map((u) => ({
-      id: u.id as string,
-      action: u.action as string,
-      note: u.note as string | null,
-      created_at: u.created_at as string,
-      actor_name: u.actor_id
-        ? (actorMap[u.actor_id as string] ?? "Staff")
-        : null,
-    })),
   };
-
-  return { ok: true, data: detail };
 }

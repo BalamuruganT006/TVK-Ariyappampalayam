@@ -1,7 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { SuperAdminLoginForm } from "@/components/admin/superadmin-login-form";
+import { ComplaintRealtime } from "@/components/complaint-realtime";
 import { getWards } from "@/lib/wards";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -32,6 +35,7 @@ export default async function SuperAdminLoginPage({
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-bg px-4 py-12">
+      <ComplaintRealtime scope="wards" />
       <div className="w-full max-w-md">
         {/* Card */}
         <div className="card overflow-hidden">

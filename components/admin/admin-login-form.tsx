@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { adminSignIn } from "@/lib/admin-actions";
+import { hasSupabase, isDevMode } from "@/lib/config";
+import { createClient } from "@/lib/supabase/client";
 import { Button, Field, TextInput } from "@/components/ui";
 
 interface AdminLoginFormProps {
@@ -41,7 +43,11 @@ export function AdminLoginForm({
         setError(t("error"));
         return;
       }
+      if (!isDevMode() && hasSupabase()) {
+        await createClient().auth.getSession();
+      }
       router.push(`/${locale}${result.data.homePath}`);
+      router.refresh();
     } catch {
       setError(t("error"));
     } finally {
