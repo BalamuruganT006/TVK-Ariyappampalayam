@@ -1,1 +1,9 @@
-{}
+{
+  "admin": {
+    "notifications": {
+      "title": "New complaints in your ward",
+      "open": "View complaint",
+      "dismiss": "Mark read"
+    }
+  }
+}

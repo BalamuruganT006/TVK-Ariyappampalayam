@@ -9,7 +9,7 @@ import {
   bucketForPhotoKind,
   getSignedPhotoUrl,
 } from "../lib/storage.ts";
-import { seedStaff } from "../lib/seed.ts";
+import { getSeedWardOptions, seedStaff, seedWardId } from "../lib/seed.ts";
 import { seedStaff as mjsSeedStaff } from "./seed-data.mjs";
 import {
   actionErrorKey,
@@ -262,5 +262,44 @@ test("mock dev store and simulated fallbacks are completely removed", () => {
   ]) {
     const src = readRepoFile(file);
     assert.doesNotMatch(src, /dev-store|isDevMode|NEXT_PUBLIC_TVK_DEV_MODE/, `${file} still references dev/mock mode`);
+  }
+});
+
+test("0010_ward_admin_notifications migration is strictly additive and notifies ward admins", () => {
+  const sql = readRepoFile("db/migrations/0010_ward_admin_notifications.sql");
+  const forbidden = /\b(drop\s+table|drop\s+column|truncate|delete\s+from)\b/i;
+  assert.doesNotMatch(sql, forbidden);
+  assert.match(sql, /create or replace function public\.file_complaint/);
+  assert.match(sql, /u\.ward_id = p_ward_id/);
+  assert.match(sql, /new_complaint/);
+});
+
+test("wards 1 to 15 have canonical UUIDs matching SQL seed and connected ward_admin accounts", () => {
+  const enWards = getSeedWardOptions("en");
+  const taWards = getSeedWardOptions("ta");
+  const seedSql = readRepoFile("db/migrations/0004_seed_ariyappampalayam.sql");
+
+  assert.equal(enWards.length, 15);
+  assert.equal(taWards.length, 15);
+
+  for (let n = 1; n <= 15; n += 1) {
+    const en = enWards[n - 1];
+    const ta = taWards[n - 1];
+    const expectedId = seedWardId(n);
+
+    assert.equal(en.ward_number, n);
+    assert.equal(ta.ward_number, n);
+    assert.equal(en.id, expectedId);
+    assert.equal(ta.id, expectedId);
+    assert.ok(seedSql.includes(expectedId), `0004 SQL seed missing ${expectedId}`);
+
+    const tsAdmin = seedStaff.find(
+      (s) => s.role === "ward_admin" && s.ward_number === n
+    );
+    const mjsAdmin = mjsSeedStaff.find(
+      (s) => s.role === "ward_admin" && s.ward_number === n
+    );
+    assert.ok(tsAdmin, `lib/seed.ts missing ward_admin for ward ${n}`);
+    assert.ok(mjsAdmin, `scripts/seed-data.mjs missing ward_admin for ward ${n}`);
   }
 });

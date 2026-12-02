@@ -2,7 +2,7 @@ import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
 import { siteUrl, supabaseServiceKey, supabaseUrl } from "@/lib/config";
-import { sendEmail } from "@/lib/email";
+import { complaintFiledEmail, sendEmail } from "@/lib/email";
 
 const OPEN_STATUSES = ["NEW", "ASSIGNED", "IN_PROGRESS"];
 
@@ -157,4 +157,63 @@ export async function notifyOverdueComplaints(): Promise<NotifySummary> {
   }
 
   return summary;
+}
+
+/**
+ * Best-effort notification to active ward admin(s) when a new complaint is filed.
+ */
+export async function notifyWardAdminOfNewComplaint(input: {
+  ticketNo: string;
+  wardId: string;
+  category: string;
+  dueAt: string;
+}): Promise<void> {
+  if (!supabaseUrl() || !supabaseServiceKey()) return;
+
+  try {
+    const supabase = createClient(supabaseUrl(), supabaseServiceKey(), {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+
+    const [wardRes, adminsRes] = await Promise.all([
+      supabase
+        .from("wards")
+        .select("ward_number, name_ta, name_en")
+        .eq("id", input.wardId)
+        .single(),
+      supabase
+        .from("users")
+        .select("email")
+        .eq("role", "ward_admin")
+        .eq("ward_id", input.wardId)
+        .eq("active", true),
+    ]);
+
+    const to = (adminsRes.data ?? [])
+      .map((u) => (u.email as string | null)?.trim() ?? "")
+      .filter((email) => email.length > 0);
+    if (to.length === 0) return;
+
+    const ward = wardRes.data as
+      | { ward_number: number; name_ta: string; name_en: string }
+      | null;
+    const wardName = ward
+      ? `${ward.ward_number} · ${ward.name_en || ward.name_ta}`
+      : input.wardId;
+
+    const template = complaintFiledEmail({
+      ticketNo: input.ticketNo,
+      wardName,
+      category: input.category,
+      dueAt: input.dueAt,
+    });
+
+    await sendEmail({
+      ...template,
+      to,
+      text: `${template.text}\n\n${siteUrl()}`,
+    });
+  } catch {
+    // Non-fatal: the complaint and its in-app notification are already persisted.
+  }
 }

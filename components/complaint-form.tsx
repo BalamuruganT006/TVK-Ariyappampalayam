@@ -36,8 +36,10 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
   const tS = useTranslations("success");
   const tCommon = useTranslations("common");
   const tCat = useTranslations("categories");
+  const tWards = useTranslations("wards");
   const locale = useLocale();
   const router = useRouter();
+  const supabaseReady = hasSupabase();
 
   const [step, setStep] = useState<Step>("details");
 
@@ -46,6 +48,7 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
   const [wardId, setWardId] = useState(
     wards.length === 1 ? wards[0].id : ""
   );
+  const selectedWard = wards.find((w) => w.id === wardId) ?? null;
   const [category, setCategory] = useState("");
   const [description, setDescription] = useState("");
   const [latLng, setLatLng] = useState<{ lat: number; lng: number } | null>(
@@ -243,8 +246,10 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
               setResult(null);
               setName("");
               setPhone("");
+              setWardId(wards.length === 1 ? wards[0].id : "");
               setCategory("");
               setDescription("");
+              setLatLng(null);
               setTurnstileToken(null);
               setTurnstileReset((n) => n + 1);
               setPhotos((prev) => {
@@ -262,6 +267,14 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
 
   return (
     <form className="card mt-8 space-y-6 p-6 sm:p-8" onSubmit={submit}>
+      {!supabaseReady && (
+        <p
+          role="alert"
+          className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
+        >
+          {errKey("notConfigured")}
+        </p>
+      )}
       {errors.form && (
         <p className="rounded-lg bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
           {errors.form}
@@ -318,13 +331,18 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
             onChange={(e) => setWardId(e.target.value)}
             aria-invalid={Boolean(errors.wardId)}
           >
-            {wards.length > 1 && <option value="">{t("wardHint")}</option>}
+            {wards.length !== 1 && <option value="">{t("wardHint")}</option>}
             {wards.map((w) => (
               <option key={w.id} value={w.id}>
                 {w.ward_number} · {w.name}
               </option>
             ))}
           </Select>
+          {selectedWard?.incharge_name && !errors.wardId && (
+            <p className="text-xs text-zinc-500">
+              {tWards("incharge")}: {selectedWard.incharge_name}
+            </p>
+          )}
           {errors.wardId && (
             <p className="text-xs text-danger">{errors.wardId}</p>
           )}

@@ -316,3 +316,28 @@ export const seedStaff: SeedStaff[] = [
 
 export const getSeedZoneForWard = (wardNumber: number) =>
   seedZones.find((zone) => zone.ward_numbers.includes(wardNumber)) ?? null;
+
+export const seedZoneId = (zoneKey: number) =>
+  `11111111-1111-4111-8111-${String(zoneKey).padStart(12, "0")}`;
+
+export const seedWardId = (wardNumber: number) =>
+  `22222222-2222-4222-8222-${String(wardNumber).padStart(12, "0")}`;
+
+export function getSeedWardOptions(locale: "ta" | "en") {
+  return [...seedWards]
+    .sort((a, b) => a.ward_number - b.ward_number)
+    .map((ward) => ({
+      id: seedWardId(ward.ward_number),
+      ward_number: ward.ward_number,
+      name: locale === "ta" ? ward.name_ta : ward.name_en,
+      zone_id: ward.zone_key != null ? seedZoneId(ward.zone_key) : null,
+      incharge_name:
+        locale === "ta" ? ward.secretary_name_ta : ward.secretary_name_en,
+      incharge_phone: ward.secretary_phone,
+      secretary2_name:
+        locale === "ta"
+          ? (ward.secretary2_name_ta ?? null)
+          : (ward.secretary2_name_en ?? null),
+      secretary2_phone: ward.secretary2_phone ?? null,
+    }));
+}

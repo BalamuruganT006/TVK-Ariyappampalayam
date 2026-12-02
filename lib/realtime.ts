@@ -39,6 +39,7 @@ export const STAFF_REALTIME_TABLES = [
   "zones",
   "users",
   "escalations",
+  "notifications",
 ] as const;
 
 export const WARD_REALTIME_TABLES = ["wards", "zones"] as const;

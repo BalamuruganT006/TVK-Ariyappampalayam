@@ -14,6 +14,7 @@ import {
   hasTurnstile,
   turnstileSecretKey,
 } from "@/lib/config";
+import { notifyWardAdminOfNewComplaint } from "@/lib/notify";
 import { createClient } from "@/lib/supabase/server";
 import type { Complaint, ComplaintUpdate, TrackResult } from "@/lib/types";
 
@@ -117,6 +118,13 @@ export async function submitComplaint(
 
   const row = ((data ?? []) as unknown as FileComplaintRow[])[0];
   if (!row) return { ok: false, error: "error" };
+
+  await notifyWardAdminOfNewComplaint({
+    ticketNo: row.ticket_no,
+    wardId: parsed.data.ward_id,
+    category: parsed.data.category,
+    dueAt: row.due_at,
+  });
 
   revalidatePath("/", "layout");
   return { ok: true, data: { ticket_no: row.ticket_no, due_at: row.due_at } };

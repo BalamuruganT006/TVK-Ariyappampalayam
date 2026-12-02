@@ -49,6 +49,14 @@ export interface ComplaintListItem {
   overdue: boolean;
 }
 
+export interface WardNotification {
+  id: string;
+  type: string;
+  complaint_id: string | null;
+  ticket_no: string | null;
+  category: string | null;
+}
+
 // ─── Auth helpers ─────────────────────────────────────────────────────────────
 
 async function requireWardSession(): Promise<StaffSession | null> {
@@ -414,6 +422,63 @@ export async function addProofPhoto(
   });
   if (updateErr) return { ok: false, error: "error" };
 
+  revalidatePath("/", "layout");
+  return { ok: true, data: undefined };
+}
+
+// ─── Notifications ────────────────────────────────────────────────────────────
+
+export async function listUnreadWardNotifications(): Promise<
+  ActionResult<WardNotification[]>
+> {
+  const session = await requireWardSession();
+  if (!session) return { ok: false, error: "unauthorized" };
+  if (!session.ward_id) return { ok: false, error: "noWard" };
+  if (!hasSupabase()) return { ok: false, error: "error" };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("notifications")
+    .select("id, payload")
+    .eq("user_id", session.id)
+    .is("read_at", null)
+    .limit(10);
+
+  if (error) return { ok: false, error: "error" };
+
+  const items: WardNotification[] = [];
+  for (const row of data ?? []) {
+    const payload = (row.payload as Record<string, unknown> | null) ?? {};
+    if (payload.ward_id && payload.ward_id !== session.ward_id) continue;
+    items.push({
+      id: row.id as string,
+      type: (payload.type as string | undefined) ?? "new_complaint",
+      complaint_id: (payload.complaint_id as string | undefined) ?? null,
+      ticket_no: (payload.ticket_no as string | undefined) ?? null,
+      category: (payload.category as string | undefined) ?? null,
+    });
+  }
+
+  return { ok: true, data: items };
+}
+
+export async function markWardNotificationRead(
+  notificationId: string
+): Promise<ActionResult<void>> {
+  const session = await requireWardSession();
+  if (!session) return { ok: false, error: "unauthorized" };
+  if (!session.ward_id) return { ok: false, error: "noWard" };
+  if (!notificationId.trim()) return { ok: false, error: "error" };
+  if (!hasSupabase()) return { ok: false, error: "error" };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("notifications")
+    .update({ read_at: new Date().toISOString() })
+    .eq("id", notificationId)
+    .eq("user_id", session.id);
+
+  if (error) return { ok: false, error: "error" };
   revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }

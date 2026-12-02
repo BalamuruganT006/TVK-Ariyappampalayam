@@ -98,6 +98,17 @@ async function main() {
   record("9 active zonal_admin users", zonalAdmins.length === 9, `found ${zonalAdmins.length}`);
   record("1 active super_admin user", superAdmins.length === 1, `found ${superAdmins.length}`);
 
+  const wardsWithoutAdmin = activeWards
+    .filter((ward) => !wardAdmins.some((admin) => admin.ward_id === ward.id))
+    .map((ward) => `ward ${ward.ward_number}`);
+  record(
+    "every active ward has a connected ward_admin",
+    wardsWithoutAdmin.length === 0,
+    wardsWithoutAdmin.length
+      ? wardsWithoutAdmin.join(", ")
+      : `${activeWards.length} connected`
+  );
+
   const linksByZone = new Map();
   for (const link of links) {
     linksByZone.set(link.zone_id, (linksByZone.get(link.zone_id) ?? 0) + 1);

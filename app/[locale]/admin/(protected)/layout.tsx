@@ -35,7 +35,7 @@ export default async function WardAdminProtectedLayout({
     wardName =
       locale === "ta"
         ? (ward?.name_ta ?? "")
-        : `Ward ${ward?.ward_number ?? ""} ${ward?.name_en ?? ""}`;
+        : ward?.name_en || (ward?.ward_number ? `Ward ${ward.ward_number}` : "");
   }
 
   return (

@@ -1,9 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getWardDashboardStats } from "@/lib/admin-actions";
+import {
+  getWardDashboardStats,
+  listUnreadWardNotifications,
+} from "@/lib/admin-actions";
 import type { DashboardStats } from "@/lib/admin-actions";
 import { ComplaintRealtime } from "@/components/complaint-realtime";
+import { WardNotifications } from "@/components/admin/ward-notifications";
 import {
   ComplaintPipeline,
   StatusDonut,
@@ -68,7 +72,11 @@ export default async function DashboardPage({
   const t = await getTranslations({ locale, namespace: "admin.dashboard" });
   const tp = await getTranslations({ locale, namespace: "process" });
 
-  const result = await getWardDashboardStats();
+  const [result, notificationsResult] = await Promise.all([
+    getWardDashboardStats(),
+    listUnreadWardNotifications(),
+  ]);
+  const notifications = notificationsResult.ok ? notificationsResult.data : [];
 
   if (!result.ok) {
     const isNoWard = result.error === "noWard";
@@ -137,6 +145,8 @@ export default async function DashboardPage({
       <div>
         <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
       </div>
+
+      <WardNotifications notifications={notifications} locale={locale} />
 
       {/* Stat cards grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
