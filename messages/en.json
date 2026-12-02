@@ -255,12 +255,30 @@
     },
     "nav": {
       "dashboard": "Overview",
+      "complaints": "Complaints",
       "escalations": "Escalations",
       "wards": "Wards",
       "analytics": "Analytics",
       "reports": "Reports",
       "signOut": "Sign out",
       "backToPublic": "Public site"
+    },
+    "complaints": {
+      "title": "All Complaints",
+      "subtitle": "Live complaints across all wards.",
+      "filterAll": "All",
+      "allWards": "All wards",
+      "noResults": "No complaints found.",
+      "ticket": "Ticket",
+      "ward": "Ward",
+      "citizen": "Citizen",
+      "status": "Status",
+      "due": "Due",
+      "viewDetails": "View details",
+      "overdueLabel": "Overdue",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {total}"
     },
     "dashboard": {
       "title": "Super Admin Dashboard",
@@ -275,7 +293,8 @@
       "totalCol": "Total",
       "openCol": "Open",
       "overdueCol": "Overdue",
-      "avgCol": "Avg (hrs)"
+      "avgCol": "Avg (hrs)",
+      "viewAll": "View all complaints"
     },
     "escalations": {
       "title": "Escalation Queue",

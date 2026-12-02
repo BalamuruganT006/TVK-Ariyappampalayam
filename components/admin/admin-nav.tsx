@@ -41,6 +41,7 @@ async function buildNavContent(
     return {
       links: [
         { href: `/${locale}/superadmin/dashboard`, label: t("dashboard") },
+        { href: `/${locale}/superadmin/complaints`, label: t("complaints") },
         { href: `/${locale}/superadmin/escalations`, label: t("escalations") },
         { href: `/${locale}/superadmin/wards`, label: t("wards") },
         { href: `/${locale}/superadmin/analytics`, label: t("analytics") },

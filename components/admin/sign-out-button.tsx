@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { adminSignOut } from "@/lib/admin-actions";
-import { hasSupabase, isDevMode } from "@/lib/config";
+import { hasSupabase } from "@/lib/config";
 import { createClient } from "@/lib/supabase/client";
 import { superAdminSignOut } from "@/lib/superadmin-actions";
 
@@ -18,7 +18,7 @@ export function SignOutButton({ locale, role, label }: SignOutButtonProps) {
   async function handleSignOut() {
     if (role === "ward_admin" || role === "zonal_admin") {
       await adminSignOut();
-      if (!isDevMode() && hasSupabase()) {
+      if (hasSupabase()) {
         await createClient().auth.signOut({ scope: "local" }).catch(() => {});
       }
       const portal = role === "zonal_admin" ? "zonal" : "admin";
@@ -26,7 +26,7 @@ export function SignOutButton({ locale, role, label }: SignOutButtonProps) {
       router.refresh();
     } else {
       await superAdminSignOut();
-      if (!isDevMode() && hasSupabase()) {
+      if (hasSupabase()) {
         await createClient().auth.signOut({ scope: "local" }).catch(() => {});
       }
       router.push(`/${locale}/superadmin/login`);

@@ -1,8 +1,6 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getStaffSession } from "@/lib/auth";
-import { isDevMode } from "@/lib/config";
-import { devWardById } from "@/lib/dev-store";
 import { createClient } from "@/lib/supabase/server";
 import { AdminNav } from "@/components/admin/admin-nav";
 
@@ -28,24 +26,16 @@ export default async function WardAdminProtectedLayout({
   // Fetch ward name for the nav
   let wardName = "";
   if (session.ward_id) {
-    if (isDevMode()) {
-      const ward = devWardById(session.ward_id);
-      wardName =
-        locale === "ta"
-          ? (ward?.name_ta ?? "")
-          : `Ward ${ward?.ward_number ?? ""} ${ward?.name_en ?? ""}`;
-    } else {
-      const supabase = await createClient();
-      const { data: ward } = await supabase
-        .from("wards")
-        .select("name_ta, name_en, ward_number")
-        .eq("id", session.ward_id)
-        .single<{ name_ta: string; name_en: string; ward_number: number }>();
-      wardName =
-        locale === "ta"
-          ? (ward?.name_ta ?? "")
-          : `Ward ${ward?.ward_number ?? ""} ${ward?.name_en ?? ""}`;
-    }
+    const supabase = await createClient();
+    const { data: ward } = await supabase
+      .from("wards")
+      .select("name_ta, name_en, ward_number")
+      .eq("id", session.ward_id)
+      .single<{ name_ta: string; name_en: string; ward_number: number }>();
+    wardName =
+      locale === "ta"
+        ? (ward?.name_ta ?? "")
+        : `Ward ${ward?.ward_number ?? ""} ${ward?.name_en ?? ""}`;
   }
 
   return (

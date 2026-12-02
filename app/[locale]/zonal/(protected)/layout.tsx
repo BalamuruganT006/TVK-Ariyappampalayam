@@ -1,8 +1,7 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getStaffSession } from "@/lib/auth";
-import { hasSupabase, isDevMode } from "@/lib/config";
-import { devZoneById } from "@/lib/dev-store";
+import { hasSupabase } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import { AdminNav } from "@/components/admin/admin-nav";
 
@@ -10,14 +9,7 @@ async function zoneName(
   zoneId: string | null,
   locale: string
 ): Promise<string> {
-  if (!zoneId) return "";
-
-  if (isDevMode()) {
-    const zone = devZoneById(zoneId);
-    return zone ? (locale === "ta" ? zone.name_ta : zone.name_en) : "";
-  }
-
-  if (!hasSupabase()) return "";
+  if (!zoneId || !hasSupabase()) return "";
 
   const supabase = await createClient();
   const { data } = await supabase

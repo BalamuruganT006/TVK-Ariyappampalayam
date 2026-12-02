@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import imageCompression from "browser-image-compression";
-import { hasSupabase, isDevMode } from "@/lib/config";
+import { hasSupabase } from "@/lib/config";
 import { PROOF_PHOTO_BUCKET } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 import { addProofPhoto } from "@/lib/admin-actions";
@@ -19,15 +19,6 @@ interface ProofPhotoUploadProps {
   complaintId: string;
   wardId: string;
   locale: string;
-}
-
-function readAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
 }
 
 export function ProofPhotoUpload({ complaintId, wardId }: ProofPhotoUploadProps) {
@@ -73,27 +64,22 @@ export function ProofPhotoUpload({ complaintId, wardId }: ProofPhotoUploadProps)
         fileType: "image/jpeg",
       });
 
-      let storagePath: string;
-      if (isDevMode()) {
-        storagePath = await readAsDataUrl(compressed);
-      } else {
-        if (!hasSupabase()) {
-          setError(tCommon("error"));
-          return;
-        }
-        storagePath = `proof/${wardId}/${complaintId}/${Date.now()}.jpg`;
-        const supabase = createClient();
-        const { error: uploadError } = await supabase.storage
-          .from(PROOF_PHOTO_BUCKET)
-          .upload(storagePath, compressed, {
-            contentType: "image/jpeg",
-            upsert: false,
-          });
+      if (!hasSupabase()) {
+        setError(tCommon("error"));
+        return;
+      }
+      const storagePath = `proof/${wardId}/${complaintId}/${Date.now()}.jpg`;
+      const supabase = createClient();
+      const { error: uploadError } = await supabase.storage
+        .from(PROOF_PHOTO_BUCKET)
+        .upload(storagePath, compressed, {
+          contentType: "image/jpeg",
+          upsert: false,
+        });
 
-        if (uploadError) {
-          setError(tCommon("error"));
-          return;
-        }
+      if (uploadError) {
+        setError(tCommon("error"));
+        return;
       }
 
       // Record in database

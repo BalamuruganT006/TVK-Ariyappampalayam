@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import imageCompression from "browser-image-compression";
 import { submitComplaint } from "@/lib/actions";
-import { hasSupabase, isDevMode, turnstileSiteKey } from "@/lib/config";
+import { hasSupabase, turnstileSiteKey } from "@/lib/config";
 import {
   actionErrorKey,
   normalizeIndianPhone,
@@ -23,7 +23,6 @@ type Step = "details" | "success";
 interface Result {
   ticket_no: string;
   due_at: string;
-  simulated?: boolean;
 }
 
 interface PendingPhoto {
@@ -93,7 +92,6 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
 
   const addPhotos = async (files: FileList | null) => {
     if (!files) return;
-    const devMode = isDevMode();
     const next = [...photos];
     for (const file of Array.from(files)) {
       if (next.length >= MAX_PHOTOS) break;
@@ -102,10 +100,10 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
         continue;
       }
       let processed = file;
-      if (devMode || file.size > MAX_PHOTO_MB * 1024 * 1024) {
+      if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
         processed = await imageCompression(file, {
-          maxSizeMB: devMode ? 0.15 : MAX_PHOTO_MB,
-          maxWidthOrHeight: devMode ? 1000 : 1600,
+          maxSizeMB: MAX_PHOTO_MB,
+          maxWidthOrHeight: 1600,
           useWebWorker: true,
           fileType: "image/jpeg",
         });
@@ -188,9 +186,6 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
   };
 
   const uploadPhotos = async (): Promise<string[]> => {
-    if (isDevMode()) {
-      return Promise.all(photos.map((photo) => readAsDataUrl(photo.file)));
-    }
     if (!hasSupabase()) {
       throw new Error("notConfigured");
     }
@@ -481,15 +476,6 @@ function formatDue(iso: string, locale: string) {
     dateStyle: "full",
     timeStyle: "short",
   }).format(new Date(iso));
-}
-
-function readAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
 }
 
 function extensionFor(file: File): string {

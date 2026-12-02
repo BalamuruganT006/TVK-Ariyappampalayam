@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { trackComplaint } from "@/lib/actions";
-import { hasSupabase, isDevMode } from "@/lib/config";
+import { hasSupabase } from "@/lib/config";
 import { getSignedPhotoUrl } from "@/lib/storage";
 import { subscribeToTicketUpdates } from "@/lib/realtime";
 import { createClient } from "@/lib/supabase/client";
@@ -30,10 +30,7 @@ export function TrackForm() {
   const activeTicketRef = useRef<string | null>(null);
 
   const resolveProofUrls = useCallback(async (paths: string[]) => {
-    if (paths.length === 0) return [];
-    if (isDevMode() || !hasSupabase()) {
-      return paths;
-    }
+    if (paths.length === 0 || !hasSupabase()) return [];
     const supabase = createClient();
     const urls = await Promise.all(
       paths.map((path) => getSignedPhotoUrl(supabase, path, "proof"))
@@ -58,7 +55,7 @@ export function TrackForm() {
   useEffect(() => {
     const ticketNo = result?.ticket_no ?? null;
     activeTicketRef.current = ticketNo;
-    if (!ticketNo || isDevMode() || !hasSupabase()) return;
+    if (!ticketNo || !hasSupabase()) return;
 
     let refreshTimer: ReturnType<typeof setTimeout> | null = null;
 

@@ -1,24 +1,17 @@
 import "server-only";
 
-import { cookies } from "next/headers";
-import { isDevMode, hasSupabase } from "@/lib/config";
-import { devFindStaff, devSession, devStaffById } from "@/lib/dev-store";
+import { createClient as createAdminClient } from "@supabase/supabase-js";
+import {
+  hasServiceRole,
+  hasSupabase,
+  supabaseServiceKey,
+  supabaseUrl,
+} from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import type { StaffSession } from "@/lib/types";
 import type { StaffRole } from "@/lib/constants";
 
-export const DEV_SESSION_COOKIE = "tvk_dev_session";
-const SESSION_MAX_AGE = 60 * 60 * 12;
-
 export async function getStaffSession(): Promise<StaffSession | null> {
-  if (isDevMode()) {
-    const store = await cookies();
-    const staffId = store.get(DEV_SESSION_COOKIE)?.value;
-    if (!staffId) return null;
-    const staff = devStaffById(staffId);
-    return staff ? devSession(staff) : null;
-  }
-
   if (!hasSupabase()) return null;
 
   const supabase = await createClient();
@@ -63,20 +56,6 @@ export async function signInStaff(
   email: string,
   password: string
 ): Promise<SignInResult> {
-  if (isDevMode()) {
-    const staff = devFindStaff(email, password);
-    if (!staff) return { ok: false, error: "invalidCredentials" };
-    const store = await cookies();
-    store.set(DEV_SESSION_COOKIE, staff.id, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: SESSION_MAX_AGE,
-    });
-    return { ok: true, role: staff.role };
-  }
-
   if (!hasSupabase()) return { ok: false, error: "invalidCredentials" };
 
   const supabase = await createClient();
@@ -88,15 +67,21 @@ export async function signInStaff(
     await supabase.auth.signOut();
     return { ok: false, error: "notStaff" };
   }
+
+  if (hasServiceRole()) {
+    const service = createAdminClient(supabaseUrl(), supabaseServiceKey(), {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    await service
+      .from("users")
+      .update({ last_login: new Date().toISOString() })
+      .eq("id", session.id);
+  }
+
   return { ok: true, role: session.role };
 }
 
 export async function signOutStaff(): Promise<void> {
-  if (isDevMode()) {
-    const store = await cookies();
-    store.delete(DEV_SESSION_COOKIE);
-    return;
-  }
   if (!hasSupabase()) return;
   const supabase = await createClient();
   await supabase.auth.signOut();

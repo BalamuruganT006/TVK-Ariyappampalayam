@@ -2,14 +2,7 @@ import "server-only";
 
 import type { createClient } from "@/lib/supabase/server";
 import type { ComplaintStatus } from "@/lib/constants";
-import type { Complaint, Ward, Zone } from "@/lib/types";
-import {
-  devPhotosFor,
-  devStaffById,
-  devUpdatesFor,
-  devWardById,
-  devZoneById,
-} from "@/lib/dev-store";
+import type { Ward, Zone } from "@/lib/types";
 
 export interface ComplaintDetail {
   id: string;
@@ -53,64 +46,6 @@ export interface ComplaintDetail {
 }
 
 type SupabaseServer = Awaited<ReturnType<typeof createClient>>;
-
-export function buildDevComplaintDetail(complaint: Complaint): ComplaintDetail {
-  const ward = devWardById(complaint.ward_id);
-  const zone: Zone | null = ward?.zone_id ? devZoneById(ward.zone_id) : null;
-  const photos = devPhotosFor(complaint.id);
-  const updates = devUpdatesFor(complaint.id);
-  const assignedTo = complaint.assigned_to
-    ? devStaffById(complaint.assigned_to)
-    : null;
-
-  return {
-    id: complaint.id,
-    ticket_no: complaint.ticket_no,
-    ward_id: complaint.ward_id,
-    category: complaint.category,
-    description: complaint.description,
-    citizen_name: complaint.citizen_name,
-    citizen_phone: complaint.citizen_phone,
-    lat: complaint.lat,
-    lng: complaint.lng,
-    address_text: complaint.address_text,
-    status: complaint.status,
-    priority: complaint.priority,
-    created_at: complaint.created_at,
-    due_at: complaint.due_at,
-    resolved_at: complaint.resolved_at,
-    closed_at: complaint.closed_at,
-    rejection_reason: complaint.rejection_reason,
-    assigned_to: complaint.assigned_to,
-    assigned_to_name: assignedTo?.name ?? null,
-    ward_number: ward?.ward_number ?? 0,
-    ward_name_ta: ward?.name_ta ?? "",
-    ward_name_en: ward?.name_en ?? "",
-    secretary_name: ward?.incharge_name ?? null,
-    secretary_phone: ward?.incharge_phone ?? null,
-    secretary2_name: ward?.secretary2_name ?? null,
-    secretary2_phone: ward?.secretary2_phone ?? null,
-    zone_name_ta: zone?.name_ta ?? null,
-    zone_name_en: zone?.name_en ?? null,
-    zone_incharge_name: zone?.incharge_name ?? null,
-    zone_incharge_phone: zone?.incharge_phone ?? null,
-    photos: photos.map((photo) => ({
-      id: photo.id,
-      url: photo.url,
-      kind: photo.kind,
-      created_at: photo.created_at,
-    })),
-    updates: updates.map((update) => ({
-      id: update.id,
-      action: update.action,
-      note: update.note,
-      created_at: update.created_at,
-      actor_name: update.actor_id
-        ? (devStaffById(update.actor_id)?.name ?? null)
-        : null,
-    })),
-  };
-}
 
 export async function hydrateSupabaseComplaintDetail(
   supabase: SupabaseServer,

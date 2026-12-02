@@ -237,10 +237,23 @@ export function WardEditForm({ wardId, initial }: WardEditFormProps) {
     }
   }
 
+  function openEdit() {
+    setForm({
+      name_ta: initial.name_ta,
+      name_en: initial.name_en,
+      district: initial.district,
+      incharge_name: initial.incharge_name ?? "",
+      incharge_phone: initial.incharge_phone ?? "",
+      active: initial.active,
+    });
+    setPhoneError(null);
+    setEditing(true);
+  }
+
   if (!editing) {
     return (
       <button
-        onClick={() => setEditing(true)}
+        onClick={openEdit}
         className="min-tap inline-flex items-center justify-center rounded-lg border border-zinc-300 px-3 text-sm font-semibold text-zinc-700 hover:bg-zinc-50"
       >
         {t("edit")}

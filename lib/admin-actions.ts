@@ -3,19 +3,10 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { hasSupabase, isDevMode } from "@/lib/config";
+import { hasSupabase } from "@/lib/config";
 import { validateProofPhotoPath } from "@/lib/stability";
 import { requireStaff, signInStaff, signOutStaff } from "@/lib/auth";
 import {
-  devAddProofPhoto,
-  devComplaintById,
-  devComplaintsForWard,
-  devPhotosFor,
-  devSetComplaintStatus,
-  getDevStore,
-} from "@/lib/dev-store";
-import {
-  buildDevComplaintDetail,
   hydrateSupabaseComplaintDetail,
   type ComplaintDetail,
 } from "@/lib/complaint-detail";
@@ -168,13 +159,6 @@ export async function getWardDashboardStats(): Promise<
   if (!session) return { ok: false, error: "unauthorized" };
   if (!session.ward_id) return { ok: false, error: "noWard" };
 
-  if (isDevMode()) {
-    return {
-      ok: true,
-      data: summarize(devComplaintsForWard(session.ward_id)),
-    };
-  }
-
   if (!hasSupabase()) return { ok: false, error: "error" };
 
   const supabase = await createClient();
@@ -207,41 +191,6 @@ export async function listWardComplaints(filters?: {
   const status = filters?.status ?? "ALL";
   const category = filters?.category?.trim() || undefined;
   const q = filters?.q?.trim() || undefined;
-
-  if (isDevMode()) {
-    const now = new Date().toISOString();
-    let rows = devComplaintsForWard(session.ward_id);
-
-    if (status !== "ALL") rows = rows.filter((row) => row.status === status);
-    if (category) rows = rows.filter((row) => row.category === category);
-    if (q) {
-      const needle = q.toLowerCase();
-      rows = rows.filter(
-        (row) =>
-          row.ticket_no.toLowerCase().includes(needle) ||
-          row.citizen_name.toLowerCase().includes(needle)
-      );
-    }
-
-    rows = [...rows].sort((a, b) => a.due_at.localeCompare(b.due_at));
-
-    const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-    const from = (page - 1) * PAGE_SIZE;
-    const items = rows.slice(from, from + PAGE_SIZE).map((row) => ({
-      id: row.id,
-      ticket_no: row.ticket_no,
-      category: row.category,
-      status: row.status,
-      citizen_name: row.citizen_name,
-      created_at: row.created_at,
-      due_at: row.due_at,
-      overdue:
-        ["NEW", "ASSIGNED", "IN_PROGRESS"].includes(row.status) &&
-        row.due_at < now,
-    }));
-
-    return { ok: true, data: { items, totalPages } };
-  }
 
   if (!hasSupabase()) return { ok: false, error: "error" };
 
@@ -306,14 +255,6 @@ export async function getComplaintDetail(
   if (!session) return { ok: false, error: "unauthorized" };
   if (!session.ward_id) return { ok: false, error: "noWard" };
 
-  if (isDevMode()) {
-    const complaint = devComplaintById(complaintId);
-    if (!complaint || complaint.ward_id !== session.ward_id) {
-      return { ok: false, error: "notFound" };
-    }
-    return { ok: true, data: buildDevComplaintDetail(complaint) };
-  }
-
   if (!hasSupabase()) return { ok: false, error: "error" };
 
   const supabase = await createClient();
@@ -362,36 +303,6 @@ export async function updateComplaintStatus(input: {
   }
 
   const note = input.note?.trim() || reason || null;
-
-  if (isDevMode()) {
-    const complaint = devComplaintById(input.complaintId);
-    if (!complaint || complaint.ward_id !== session.ward_id) {
-      return { ok: false, error: "notFound" };
-    }
-
-    const allowed = VALID_TRANSITIONS[complaint.status] ?? [];
-    if (!allowed.includes(input.newStatus)) {
-      return { ok: false, error: "invalidTransition" };
-    }
-
-    if (
-      (input.newStatus === "RESOLVED" || input.newStatus === "CLOSED") &&
-      devPhotosFor(complaint.id, "proof").length < 1
-    ) {
-      return { ok: false, error: "proofRequired" };
-    }
-
-    devSetComplaintStatus(complaint.id, {
-      status: input.newStatus,
-      note,
-      rejection_reason:
-        input.newStatus === "REJECTED" ? reason : undefined,
-      actor_id: session.id,
-    });
-
-    revalidatePath("/", "layout");
-    return { ok: true, data: undefined };
-  }
 
   if (!hasSupabase()) return { ok: false, error: "error" };
 
@@ -471,20 +382,9 @@ export async function addProofPhoto(
   if (!session.ward_id) return { ok: false, error: "noWard" };
   if (!photoPath.trim()) return { ok: false, error: "error" };
   if (
-    !isDevMode() &&
     !validateProofPhotoPath(photoPath.trim(), session.ward_id, complaintId)
   ) {
     return { ok: false, error: "error" };
-  }
-
-  if (isDevMode()) {
-    const complaint = devComplaintById(complaintId);
-    if (!complaint || complaint.ward_id !== session.ward_id) {
-      return { ok: false, error: "notFound" };
-    }
-    devAddProofPhoto(complaintId, photoPath, session.id);
-    revalidatePath("/", "layout");
-    return { ok: true, data: undefined };
   }
 
   if (!hasSupabase()) return { ok: false, error: "error" };
@@ -517,6 +417,3 @@ export async function addProofPhoto(
   revalidatePath("/", "layout");
   return { ok: true, data: undefined };
 }
-
-// Keep the dev store referenced so tree-shaking does not drop its singleton.
-void getDevStore;

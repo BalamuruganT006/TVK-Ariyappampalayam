@@ -76,6 +76,7 @@ function subscribeWithTables(
   if (!enabled) return () => {};
 
   let disposed = false;
+  let hasConnected = false;
   let activeChannel: ReturnType<SupabaseClient["channel"]> | null = null;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let retryIndex = 0;
@@ -113,6 +114,10 @@ function subscribeWithTables(
       if (disposed) return;
       if (status === "SUBSCRIBED") {
         retryIndex = 0;
+        if (hasConnected) {
+          onChange();
+        }
+        hasConnected = true;
         return;
       }
       if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
@@ -216,6 +221,7 @@ export function subscribeToTicketUpdates(
 
   const topic = `tvk-track:${ticketNo.trim().toUpperCase()}`;
   let disposed = false;
+  let hasConnected = false;
   let activeChannel: ReturnType<SupabaseClient["channel"]> | null = null;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let retryIndex = 0;
@@ -239,6 +245,10 @@ export function subscribeToTicketUpdates(
         if (disposed) return;
         if (status === "SUBSCRIBED") {
           retryIndex = 0;
+          if (hasConnected) {
+            onChange();
+          }
+          hasConnected = true;
           return;
         }
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {

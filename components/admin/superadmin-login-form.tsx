@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { superAdminSignIn } from "@/lib/superadmin-actions";
-import { hasSupabase, isDevMode } from "@/lib/config";
+import { hasSupabase } from "@/lib/config";
 import { createClient } from "@/lib/supabase/client";
 import { Button, Field, TextInput } from "@/components/ui";
 
@@ -40,7 +40,7 @@ export function SuperAdminLoginForm({
         );
         return;
       }
-      if (!isDevMode() && hasSupabase()) {
+      if (hasSupabase()) {
         await createClient().auth.getSession();
       }
       router.push(`/${locale}/superadmin/dashboard`);

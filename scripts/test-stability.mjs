@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   COMPLAINT_BUCKET,
@@ -144,6 +144,7 @@ test("dynamic rendering and realtime subscriptions are wired across all dashboar
     "app/[locale]/zonal/(protected)/complaints/[id]/page.tsx",
     "app/[locale]/zonal/(protected)/escalations/page.tsx",
     "app/[locale]/superadmin/(protected)/dashboard/page.tsx",
+    "app/[locale]/superadmin/(protected)/complaints/page.tsx",
     "app/[locale]/superadmin/(protected)/escalations/page.tsx",
     "app/[locale]/superadmin/(protected)/analytics/page.tsx",
     "app/[locale]/superadmin/(protected)/wards/page.tsx",
@@ -240,4 +241,26 @@ test("uses tvkariyappampalayamperur27@gmail.com for super_admin seed and EMAIL_F
 
   const envExample = readRepoFile(".env.local.example");
   assert.match(envExample, /EMAIL_FROM="Ariyappampalayam Ward Centre <tvkariyappampalayamperur27@gmail\.com>"/);
+  assert.doesNotMatch(envExample, /NEXT_PUBLIC_TVK_DEV_MODE/);
+});
+
+test("mock dev store and simulated fallbacks are completely removed", () => {
+  assert.equal(existsSync(resolve(process.cwd(), "lib/dev-store.ts")), false);
+  for (const file of [
+    "lib/config.ts",
+    "lib/auth.ts",
+    "lib/wards.ts",
+    "lib/actions.ts",
+    "lib/admin-actions.ts",
+    "lib/zonal-actions.ts",
+    "lib/superadmin-actions.ts",
+    "lib/complaint-detail.ts",
+    "components/complaint-realtime.tsx",
+    "components/track-form.tsx",
+    "components/complaint-form.tsx",
+    "components/admin/proof-photo-upload.tsx",
+  ]) {
+    const src = readRepoFile(file);
+    assert.doesNotMatch(src, /dev-store|isDevMode|NEXT_PUBLIC_TVK_DEV_MODE/, `${file} still references dev/mock mode`);
+  }
 });

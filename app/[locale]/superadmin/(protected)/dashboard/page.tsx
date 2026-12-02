@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { getOverallStats, getAllWardStats } from "@/lib/superadmin-actions";
 import { ComplaintRealtime } from "@/components/complaint-realtime";
@@ -164,9 +165,17 @@ export default async function SuperAdminDashboardPage({
 
       {/* Ward performance table */}
       <section>
-        <h2 className="mb-3 text-lg font-bold text-foreground">
-          {t("wardPerformance")}
-        </h2>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold text-foreground">
+            {t("wardPerformance")}
+          </h2>
+          <Link
+            href={`/${locale}/superadmin/complaints`}
+            className="text-sm font-semibold text-primary hover:underline"
+          >
+            {t("viewAll")} →
+          </Link>
+        </div>
         <div className="card overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead>
@@ -214,10 +223,13 @@ export default async function SuperAdminDashboardPage({
                       className="border-b border-zinc-100 hover:bg-zinc-50 transition-colors"
                     >
                       <td className="px-4 py-3">
-                        <div className="font-semibold text-foreground">
+                        <Link
+                          href={`/${locale}/superadmin/complaints?ward=${w.ward_id}`}
+                          className="font-semibold text-foreground hover:text-primary hover:underline"
+                        >
                           {w.ward_number}.{" "}
                           {locale === "ta" ? w.name_ta : w.name_en}
-                        </div>
+                        </Link>
                         {w.incharge_name && (
                           <div className="mt-0.5 text-xs text-zinc-400">
                             {w.incharge_name}

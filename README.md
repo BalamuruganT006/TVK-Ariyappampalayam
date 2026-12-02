@@ -6,21 +6,21 @@ Important conventions for this repo:
 
 - Next 16: `middleware` is renamed to `proxy.ts` (export `proxy`). Request APIs (`params`, `cookies`) are async only.
 - Env vars live in `.env.local` — copy from `.env.local.example`.
-- With no Supabase project configured and `NEXT_PUBLIC_TVK_DEV_MODE=true`, the public flow (OTP, SMS, complaint filing, tracking) runs fully simulated so you can demo without infra.
+- All complaint storage, staff authentication, analytics, and realtime subscriptions run directly against Supabase (no mock/dev store).
 - SMS goes through an adapter in `lib/sms/index.ts`. Default provider logs to the console; `SMS_PROVIDER=msg91` enables real sends. DLT template registration is required before production SMS.
 
 ## Getting started
 
 ```bash
 npm install
-cp .env.local.example .env.local   # keep dev-mode=true for now
+cp .env.local.example .env.local   # fill in your Supabase credentials
 npm run dev
 # open http://localhost:3000
 ```
 
-## Staff logins (dev / bootstrap)
+## Staff logins (bootstrap seed)
 
-These accounts are defined in `lib/seed.ts:284` and `scripts/seed-data.mjs:44`. They work in dev mode, or after `npm run db:seed` against a configured Supabase project. `npm run db:seed -- --reset-passwords` restores the passwords below for accounts that already exist. Rotate every password before production.
+These accounts are defined in `lib/seed.ts:284` and `scripts/seed-data.mjs:44` and provisioned in Supabase via `npm run db:seed`. `npm run db:seed -- --reset-passwords` restores the passwords below for accounts that already exist. Rotate every password before production.
 
 | Role | Email | Password | Scope |
 | --- | --- | --- | --- |
@@ -57,7 +57,7 @@ These accounts are defined in `lib/seed.ts:284` and `scripts/seed-data.mjs:44`. 
 3. Create a private Storage bucket named `complaint-photos`.
 4. Enable Phone auth provider (OTP) in Authentication → Providers.
 5. Promote the first admin by inserting a row into `public.users` with `role = 'super_admin'` for your auth user.
-6. Fill `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` and set `NEXT_PUBLIC_TVK_DEV_MODE=false`.
+6. Fill `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`.
 
 ## Security notes
 

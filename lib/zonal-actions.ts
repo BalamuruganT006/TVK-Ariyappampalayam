@@ -2,18 +2,9 @@
 
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { hasSupabase, isDevMode } from "@/lib/config";
+import { hasSupabase } from "@/lib/config";
 import { requireStaff } from "@/lib/auth";
-import {
-  devComplaintById,
-  devComplaintsForZone,
-  devWardById,
-  devWardsForZone,
-} from "@/lib/dev-store";
-import {
-  buildDevComplaintDetail,
-  hydrateSupabaseComplaintDetail,
-} from "@/lib/complaint-detail";
+import { hydrateSupabaseComplaintDetail } from "@/lib/complaint-detail";
 import type { ComplaintStatus } from "@/lib/constants";
 import type { ActionResult } from "@/lib/actions";
 import type { StaffSession } from "@/lib/types";
@@ -167,13 +158,6 @@ export async function getZoneDashboardStats(): Promise<ActionResult<ZonalStats>>
   if (!session) return { ok: false, error: "unauthorized" };
   if (!session.zone_id) return { ok: false, error: "noZone" };
 
-  if (isDevMode()) {
-    return {
-      ok: true,
-      data: summarize(devComplaintsForZone(session.zone_id)),
-    };
-  }
-
   if (!hasSupabase()) return { ok: false, error: "error" };
 
   const supabase = await createClient();
@@ -211,49 +195,6 @@ export async function listZoneComplaints(filters?: {
   const wardId = filters?.wardId?.trim() || undefined;
   const category = filters?.category?.trim() || undefined;
   const q = filters?.q?.trim() || undefined;
-
-  if (isDevMode()) {
-    const now = new Date().toISOString();
-    let rows = devComplaintsForZone(session.zone_id);
-
-    if (wardId) rows = rows.filter((row) => row.ward_id === wardId);
-    if (status !== "ALL") rows = rows.filter((row) => row.status === status);
-    if (category) rows = rows.filter((row) => row.category === category);
-    if (q) {
-      const needle = q.toLowerCase();
-      rows = rows.filter(
-        (row) =>
-          row.ticket_no.toLowerCase().includes(needle) ||
-          row.citizen_name.toLowerCase().includes(needle)
-      );
-    }
-
-    rows = [...rows].sort((a, b) => a.due_at.localeCompare(b.due_at));
-
-    const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-    const from = (page - 1) * PAGE_SIZE;
-    const items = rows.slice(from, from + PAGE_SIZE).map((row) => {
-      const ward = devWardById(row.ward_id);
-      return {
-        id: row.id,
-        ticket_no: row.ticket_no,
-        category: row.category,
-        status: row.status,
-        citizen_name: row.citizen_name,
-        created_at: row.created_at,
-        due_at: row.due_at,
-        overdue:
-          ["NEW", "ASSIGNED", "IN_PROGRESS"].includes(row.status) &&
-          row.due_at < now,
-        ward_id: row.ward_id,
-        ward_number: ward?.ward_number ?? 0,
-        ward_name_ta: ward?.name_ta ?? "",
-        ward_name_en: ward?.name_en ?? "",
-      };
-    });
-
-    return { ok: true, data: { items, totalPages } };
-  }
 
   if (!hasSupabase()) return { ok: false, error: "error" };
 
@@ -333,65 +274,6 @@ export async function getZoneWardStats(): Promise<
   const session = await requireZonal();
   if (!session) return { ok: false, error: "unauthorized" };
   if (!session.zone_id) return { ok: false, error: "noZone" };
-
-  if (isDevMode()) {
-    const complaints = devComplaintsForZone(session.zone_id);
-    const now = Date.now();
-    const stats: ZonalWardStat[] = devWardsForZone(session.zone_id)
-      .filter((ward) => ward.active)
-      .map((ward) => {
-        const wardComplaints = complaints.filter(
-          (complaint) => complaint.ward_id === ward.id
-        );
-        let overdueCount = 0;
-        let resolvedWithTime = 0;
-        let totalMs = 0;
-        for (const complaint of wardComplaints) {
-          const isOpen = ["NEW", "ASSIGNED", "IN_PROGRESS"].includes(
-            complaint.status
-          );
-          if (isOpen && new Date(complaint.due_at).getTime() < now) {
-            overdueCount++;
-          }
-          if (
-            (complaint.status === "RESOLVED" ||
-              complaint.status === "CLOSED") &&
-            complaint.resolved_at
-          ) {
-            totalMs +=
-              new Date(complaint.resolved_at).getTime() -
-              new Date(complaint.created_at).getTime();
-            resolvedWithTime++;
-          }
-        }
-        return {
-          ward_id: ward.id,
-          ward_number: ward.ward_number,
-          name_ta: ward.name_ta,
-          name_en: ward.name_en,
-          incharge_name: ward.incharge_name,
-          incharge_phone: ward.incharge_phone,
-          total: wardComplaints.length,
-          newCount: wardComplaints.filter((c) => c.status === "NEW").length,
-          inProgressCount: wardComplaints.filter((c) =>
-            ["ASSIGNED", "IN_PROGRESS"].includes(c.status)
-          ).length,
-          overdueCount,
-          resolvedCount: wardComplaints.filter(
-            (c) => c.status === "RESOLVED"
-          ).length,
-          closedCount: wardComplaints.filter((c) => c.status === "CLOSED")
-            .length,
-          avgResolutionHours:
-            resolvedWithTime > 0
-              ? Math.round(totalMs / resolvedWithTime / 1000 / 3600)
-              : null,
-        };
-      })
-      .sort((a, b) => a.ward_number - b.ward_number);
-
-    return { ok: true, data: stats };
-  }
 
   if (!hasSupabase()) return { ok: false, error: "error" };
 
@@ -473,41 +355,6 @@ export async function getZoneEscalations(): Promise<
   if (!session) return { ok: false, error: "unauthorized" };
   if (!session.zone_id) return { ok: false, error: "noZone" };
 
-  if (isDevMode()) {
-    const now = Date.now();
-    const items: ZonalEscalation[] = devComplaintsForZone(session.zone_id)
-      .filter(
-        (complaint) =>
-          ["NEW", "ASSIGNED", "IN_PROGRESS"].includes(complaint.status) &&
-          new Date(complaint.due_at).getTime() < now
-      )
-      .map((complaint) => {
-        const ward = devWardById(complaint.ward_id);
-        const overdueHours =
-          (now - new Date(complaint.due_at).getTime()) / 3_600_000;
-        const level: 1 | 2 | 3 =
-          overdueHours >= 72 ? 3 : overdueHours >= 24 ? 2 : 1;
-        return {
-          id: complaint.id,
-          ticket_no: complaint.ticket_no,
-          category: complaint.category,
-          status: complaint.status,
-          ward_number: ward?.ward_number ?? 0,
-          ward_name_ta: ward?.name_ta ?? "",
-          ward_name_en: ward?.name_en ?? "",
-          incharge_name: ward?.incharge_name ?? null,
-          incharge_phone: ward?.incharge_phone ?? null,
-          created_at: complaint.created_at,
-          due_at: complaint.due_at,
-          overdue_hours: Math.round(overdueHours),
-          escalation_level: level,
-        };
-      })
-      .sort((a, b) => b.overdue_hours - a.overdue_hours);
-
-    return { ok: true, data: items };
-  }
-
   if (!hasSupabase()) return { ok: false, error: "error" };
 
   const supabase = await createClient();
@@ -567,15 +414,6 @@ export async function getZonalComplaintDetail(
   const session = await requireZonal();
   if (!session) return { ok: false, error: "unauthorized" };
   if (!session.zone_id) return { ok: false, error: "noZone" };
-
-  if (isDevMode()) {
-    const complaint = devComplaintById(complaintId);
-    const wardIds = devWardsForZone(session.zone_id).map((ward) => ward.id);
-    if (!complaint || !wardIds.includes(complaint.ward_id)) {
-      return { ok: false, error: "notFound" };
-    }
-    return { ok: true, data: buildDevComplaintDetail(complaint) };
-  }
 
   if (!hasSupabase()) return { ok: false, error: "error" };
 

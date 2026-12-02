@@ -255,12 +255,30 @@
     },
     "nav": {
       "dashboard": "மேலோட்டம்",
+      "complaints": "புகார்கள்",
       "escalations": "அவசர புகார்கள்",
       "wards": "வார்டுகள்",
       "analytics": "பகுப்பாய்வு",
       "reports": "அறிக்கைகள்",
       "signOut": "வெளியேறு",
       "backToPublic": "பொது தளம்"
+    },
+    "complaints": {
+      "title": "அனைத்துப் புகார்கள்",
+      "subtitle": "அனைத்து வார்டுகளின் நேரலைப் புகார்கள்.",
+      "filterAll": "அனைத்தும்",
+      "allWards": "அனைத்து வார்டுகள்",
+      "noResults": "புகார்கள் இல்லை.",
+      "ticket": "புகார் எண்",
+      "ward": "வார்டு",
+      "citizen": "குடிமகன்",
+      "status": "நிலை",
+      "due": "கெடு",
+      "viewDetails": "விவரங்களைப் பார்",
+      "overdueLabel": "தாமதம்",
+      "previous": "முந்தைய",
+      "next": "அடுத்து",
+      "pageOf": "பக்கம் {page} / {total}"
     },
     "dashboard": {
       "title": "மேல் நிர்வாக டாஷ்போர்டு",
@@ -275,7 +293,8 @@
       "totalCol": "மொத்தம்",
       "openCol": "திறந்தவை",
       "overdueCol": "தாமதம்",
-      "avgCol": "சராசரி (மணி)"
+      "avgCol": "சராசரி (மணி)",
+      "viewAll": "அனைத்தையும் காண"
     },
     "escalations": {
       "title": "அவசர புகார்கள்",

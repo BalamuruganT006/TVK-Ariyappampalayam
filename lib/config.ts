@@ -1,6 +1,3 @@
-export const isDevMode = () =>
-  process.env.NEXT_PUBLIC_TVK_DEV_MODE === "true";
-
 export const hasSupabase = () =>
   Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&

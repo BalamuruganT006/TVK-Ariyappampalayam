@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getSuperAdminComplaintDetail } from "@/lib/superadmin-actions";
 import { createClient } from "@/lib/supabase/server";
-import { isDevMode } from "@/lib/config";
 import { getSignedPhotoUrl } from "@/lib/storage";
 import { statusBadge } from "@/components/ui";
 import { ComplaintRealtime } from "@/components/complaint-realtime";
@@ -74,21 +73,15 @@ export default async function SuperAdminComplaintDetailPage({
   const issuePhotos = complaint.photos.filter((p) => p.kind === "issue");
   const proofPhotos = complaint.photos.filter((p) => p.kind === "proof");
 
-  let issuePhotoUrls: Array<string | null>;
-  let proofPhotoUrls: Array<string | null>;
-
-  if (isDevMode()) {
-    issuePhotoUrls = issuePhotos.map((p) => p.url);
-    proofPhotoUrls = proofPhotos.map((p) => p.url);
-  } else {
-    const supabase = await createClient();
-    issuePhotoUrls = await Promise.all(
+  const supabase = await createClient();
+  const [issuePhotoUrls, proofPhotoUrls] = await Promise.all([
+    Promise.all(
       issuePhotos.map((p) => getSignedPhotoUrl(supabase, p.url, "issue"))
-    );
-    proofPhotoUrls = await Promise.all(
+    ),
+    Promise.all(
       proofPhotos.map((p) => getSignedPhotoUrl(supabase, p.url, "proof"))
-    );
-  }
+    ),
+  ]);
 
   const wardName =
     locale === "ta" ? complaint.ward_name_ta : complaint.ward_name_en;
@@ -101,7 +94,7 @@ export default async function SuperAdminComplaintDetailPage({
       <ComplaintRealtime />
 
       <Link
-        href={`/${locale}/superadmin/escalations`}
+        href={`/${locale}/superadmin/complaints`}
         className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
       >
         ← {t("back")}

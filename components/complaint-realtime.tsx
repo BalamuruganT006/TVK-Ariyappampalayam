@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { hasSupabase, isDevMode } from "@/lib/config";
+import { hasSupabase } from "@/lib/config";
 import {
   subscribeToStaffChanges,
   subscribeToWardChanges,
@@ -17,7 +17,7 @@ export function ComplaintRealtime({ scope = "staff" }: ComplaintRealtimeProps) {
   const router = useRouter();
 
   useEffect(() => {
-    const enabled = !isDevMode() && hasSupabase();
+    const enabled = hasSupabase();
     if (!enabled) return;
 
     let refreshTimer: ReturnType<typeof setTimeout> | null = null;

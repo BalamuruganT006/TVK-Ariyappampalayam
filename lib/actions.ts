@@ -12,19 +12,9 @@ import { validateComplaintPhotoPath } from "@/lib/stability";
 import {
   hasSupabase,
   hasTurnstile,
-  isDevMode,
   turnstileSecretKey,
 } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
-import {
-  devComplaintByTicket,
-  devFileComplaint,
-  devPhotosFor,
-  devStaffById,
-  devUpdatesFor,
-  devWardById,
-  getDevStore,
-} from "@/lib/dev-store";
 import type { Complaint, ComplaintUpdate, TrackResult } from "@/lib/types";
 
 export type ActionResult<T> =
@@ -70,7 +60,6 @@ export async function submitComplaint(
   ActionResult<{
     ticket_no: string;
     due_at: string;
-    simulated?: boolean;
   }>
 > {
   const parsed = complaintDraftSchema.safeParse({
@@ -88,7 +77,6 @@ export async function submitComplaint(
     return { ok: false, error: "photoRequired" };
   }
   if (
-    !isDevMode() &&
     photoUrls.some(
       (url) => !validateComplaintPhotoPath(url, parsed.data.ward_id)
     )
@@ -101,35 +89,6 @@ export async function submitComplaint(
 
   if (!(await verifyTurnstile(input.turnstileToken))) {
     return { ok: false, error: "captchaFailed" };
-  }
-
-  if (isDevMode()) {
-    const result = devFileComplaint({
-      ward_id: parsed.data.ward_id,
-      category: parsed.data.category,
-      description: parsed.data.description,
-      citizen_name: parsed.data.name,
-      citizen_phone: parsed.data.phone,
-      lat: parsed.data.lat,
-      lng: parsed.data.lng,
-      address_text: parsed.data.address_text ?? "",
-      photo_urls: photoUrls,
-    });
-    if (!result.ok) {
-      return {
-        ok: false,
-        error: result.error === "invalidWard" ? "wardRequired" : result.error,
-      };
-    }
-    revalidatePath("/", "layout");
-    return {
-      ok: true,
-      data: {
-        ticket_no: result.complaint.ticket_no,
-        due_at: result.complaint.due_at,
-        simulated: true,
-      },
-    };
   }
 
   if (!hasSupabase()) {
@@ -178,10 +137,6 @@ export async function trackComplaint(input: {
   }
   if (phone && !trackByPhoneSchema.safeParse({ phone }).success) {
     return { ok: false, error: "phoneInvalid" };
-  }
-
-  if (isDevMode()) {
-    return devTrackComplaint(ticket, phone);
   }
 
   if (!hasSupabase()) {
@@ -254,51 +209,4 @@ async function verifyTurnstile(token: string | undefined): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-function devTrackComplaint(
-  ticket?: string,
-  phone?: string
-): ActionResult<TrackResult> {
-  const complaint = ticket
-    ? devComplaintByTicket(ticket)
-    : latestDevComplaintByPhone(phone ?? "");
-
-  if (!complaint) return { ok: false, error: "notFound" };
-
-  const ward = devWardById(complaint.ward_id);
-  const staff = complaint.assigned_to
-    ? devStaffById(complaint.assigned_to)
-    : null;
-
-  return {
-    ok: true,
-    data: {
-      ticket_no: complaint.ticket_no,
-      category: complaint.category,
-      ward_number: ward?.ward_number ?? 0,
-      ward_name_ta: ward?.name_ta ?? "",
-      status: complaint.status,
-      description: complaint.description,
-      created_at: complaint.created_at,
-      due_at: complaint.due_at,
-      staff_name: staff?.name ?? null,
-      updates: devUpdatesFor(complaint.id).map(
-        ({ action, note, created_at }) => ({ action, note, created_at })
-      ),
-      proof_photos: devPhotosFor(complaint.id, "proof").map(
-        (photo) => photo.url
-      ),
-    },
-  };
-}
-
-function latestDevComplaintByPhone(phone: string): Complaint | null {
-  if (!phone) return null;
-
-  const matches = getDevStore().complaints.filter(
-    (complaint) => complaint.citizen_phone === phone
-  );
-  matches.sort((a, b) => b.created_at.localeCompare(a.created_at));
-  return matches[0] ?? null;
 }

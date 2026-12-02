@@ -177,3 +177,21 @@ test("public ticket subscription listens on sanitized per-ticket broadcast topic
   unsubscribe();
   assert.equal(client.removedChannel, client.subscribedChannel);
 });
+
+test("staff subscription catches up missed changes on reconnect", async () => {
+  const client = fakeClient({ withAuth: true });
+  let calls = 0;
+
+  const unsubscribe = subscribeToStaffChanges(client, () => {
+    calls += 1;
+  });
+
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  client.triggerStatus("SUBSCRIBED");
+  assert.equal(calls, 0);
+
+  client.triggerStatus("SUBSCRIBED");
+  assert.equal(calls, 1);
+
+  unsubscribe();
+});
