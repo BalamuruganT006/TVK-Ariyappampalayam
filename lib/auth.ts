@@ -2,8 +2,8 @@ import "server-only";
 
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import {
+  hasServerSupabase,
   hasServiceRole,
-  hasSupabase,
   supabaseServiceKey,
   supabaseUrl,
 } from "@/lib/config";
@@ -12,7 +12,7 @@ import type { StaffSession } from "@/lib/types";
 import type { StaffRole } from "@/lib/constants";
 
 export async function getStaffSession(): Promise<StaffSession | null> {
-  if (!hasSupabase()) return null;
+  if (!hasServerSupabase()) return null;
 
   const supabase = await createClient();
   const {
@@ -56,7 +56,7 @@ export async function signInStaff(
   email: string,
   password: string
 ): Promise<SignInResult> {
-  if (!hasSupabase()) return { ok: false, error: "invalidCredentials" };
+  if (!hasServerSupabase()) return { ok: false, error: "invalidCredentials" };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -82,7 +82,7 @@ export async function signInStaff(
 }
 
 export async function signOutStaff(): Promise<void> {
-  if (!hasSupabase()) return;
+  if (!hasServerSupabase()) return;
   const supabase = await createClient();
   await supabase.auth.signOut();
 }

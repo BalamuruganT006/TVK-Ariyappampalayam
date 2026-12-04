@@ -11,6 +11,7 @@
     "errors": {
       "phoneInvalid": "Enter a valid 10-digit number",
       "inputRequired": "Enter a ticket number or phone number",
+      "rateLimited": "Too many attempts. Please try again later.",
       "notConfigured": "The complaint service is not set up yet. Please try again later."
     }
   }

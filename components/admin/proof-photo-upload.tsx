@@ -4,10 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import imageCompression from "browser-image-compression";
-import { hasSupabase } from "@/lib/config";
-import { PROOF_PHOTO_BUCKET } from "@/lib/constants";
-import { createClient } from "@/lib/supabase/client";
-import { addProofPhoto } from "@/lib/admin-actions";
+import { uploadProofPhoto } from "@/lib/admin-actions";
 import {
   actionErrorKey,
   safeActionError,
@@ -17,11 +14,9 @@ import { Button } from "@/components/ui";
 
 interface ProofPhotoUploadProps {
   complaintId: string;
-  wardId: string;
-  locale: string;
 }
 
-export function ProofPhotoUpload({ complaintId, wardId }: ProofPhotoUploadProps) {
+export function ProofPhotoUpload({ complaintId }: ProofPhotoUploadProps) {
   const t = useTranslations("admin.detail");
   const tCommon = useTranslations("common");
   const router = useRouter();
@@ -64,26 +59,16 @@ export function ProofPhotoUpload({ complaintId, wardId }: ProofPhotoUploadProps)
         fileType: "image/jpeg",
       });
 
-      if (!hasSupabase()) {
-        setError(tCommon("error"));
-        return;
-      }
-      const storagePath = `proof/${wardId}/${complaintId}/${Date.now()}.jpg`;
-      const supabase = createClient();
-      const { error: uploadError } = await supabase.storage
-        .from(PROOF_PHOTO_BUCKET)
-        .upload(storagePath, compressed, {
-          contentType: "image/jpeg",
-          upsert: false,
-        });
+      const formData = new FormData();
+      formData.set("complaint_id", complaintId);
+      formData.set(
+        "photo",
+        new File([compressed], `proof-${Date.now()}.jpg`, {
+          type: compressed.type || "image/jpeg",
+        })
+      );
 
-      if (uploadError) {
-        setError(tCommon("error"));
-        return;
-      }
-
-      // Record in database
-      const result = await addProofPhoto(complaintId, storagePath);
+      const result = await uploadProofPhoto(formData);
       if (!result.ok) {
         const key = actionErrorKey(result.error);
         setError(key === "proofRequired" ? t("proofRequired") : tCommon("error"));

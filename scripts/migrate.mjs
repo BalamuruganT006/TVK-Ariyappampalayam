@@ -43,10 +43,22 @@ async function main() {
   loadEnvLocal();
   const connectionString = requiredEnv("DATABASE_URL");
 
-  const migrationsDir = resolve(process.cwd(), "db", "migrations");
-  const files = readdirSync(migrationsDir)
-    .filter((f) => f.endsWith(".sql"))
-    .sort();
+  const migrationDirs = ["db/migrations", "supabase/migrations"];
+  const seen = new Set();
+  const files = [];
+
+  for (const dirName of migrationDirs) {
+    const dir = resolve(process.cwd(), dirName);
+    if (!existsSync(dir)) continue;
+
+    for (const file of readdirSync(dir).filter((f) => f.endsWith(".sql"))) {
+      if (seen.has(file)) continue;
+      seen.add(file);
+      files.push({ file, path: resolve(dir, file) });
+    }
+  }
+
+  files.sort((a, b) => a.file.localeCompare(b.file));
 
   const client = new pg.Client({
     connectionString,
@@ -70,13 +82,13 @@ async function main() {
     );
     const appliedSet = new Set(applied.rows.map((r) => r.name));
 
-    for (const file of files) {
+    for (const { file, path } of files) {
       if (appliedSet.has(file)) {
         console.log(`SKIP ${file} (already applied)`);
         continue;
       }
 
-      const sql = readFileSync(resolve(migrationsDir, file), "utf8");
+      const sql = readFileSync(path, "utf8");
       console.log(`RUN  ${file}`);
       await client.query("begin");
       try {

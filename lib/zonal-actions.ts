@@ -2,7 +2,7 @@
 
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { hasSupabase } from "@/lib/config";
+import { hasServerSupabase } from "@/lib/config";
 import { requireStaff } from "@/lib/auth";
 import { hydrateSupabaseComplaintDetail } from "@/lib/complaint-detail";
 import type { ComplaintStatus } from "@/lib/constants";
@@ -158,7 +158,7 @@ export async function getZoneDashboardStats(): Promise<ActionResult<ZonalStats>>
   if (!session) return { ok: false, error: "unauthorized" };
   if (!session.zone_id) return { ok: false, error: "noZone" };
 
-  if (!hasSupabase()) return { ok: false, error: "error" };
+  if (!hasServerSupabase()) return { ok: false, error: "error" };
 
   const supabase = await createClient();
   const wardIds = await zoneWardIds(supabase, session.zone_id);
@@ -196,7 +196,7 @@ export async function listZoneComplaints(filters?: {
   const category = filters?.category?.trim() || undefined;
   const q = filters?.q?.trim() || undefined;
 
-  if (!hasSupabase()) return { ok: false, error: "error" };
+  if (!hasServerSupabase()) return { ok: false, error: "error" };
 
   const supabase = await createClient();
   const wardIds = await zoneWardIds(supabase, session.zone_id);
@@ -275,7 +275,7 @@ export async function getZoneWardStats(): Promise<
   if (!session) return { ok: false, error: "unauthorized" };
   if (!session.zone_id) return { ok: false, error: "noZone" };
 
-  if (!hasSupabase()) return { ok: false, error: "error" };
+  if (!hasServerSupabase()) return { ok: false, error: "error" };
 
   const supabase = await createClient();
   const { data: wards, error: wErr } = await supabase
@@ -355,7 +355,7 @@ export async function getZoneEscalations(): Promise<
   if (!session) return { ok: false, error: "unauthorized" };
   if (!session.zone_id) return { ok: false, error: "noZone" };
 
-  if (!hasSupabase()) return { ok: false, error: "error" };
+  if (!hasServerSupabase()) return { ok: false, error: "error" };
 
   const supabase = await createClient();
   const wardIds = await zoneWardIds(supabase, session.zone_id);
@@ -415,7 +415,7 @@ export async function getZonalComplaintDetail(
   if (!session) return { ok: false, error: "unauthorized" };
   if (!session.zone_id) return { ok: false, error: "noZone" };
 
-  if (!hasSupabase()) return { ok: false, error: "error" };
+  if (!hasServerSupabase()) return { ok: false, error: "error" };
 
   const supabase = await createClient();
   const wardIds = await zoneWardIds(supabase, session.zone_id);

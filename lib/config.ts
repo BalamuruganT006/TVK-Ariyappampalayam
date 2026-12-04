@@ -1,20 +1,32 @@
-export const hasSupabase = () =>
-  Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) &&
-      process.env.NEXT_PUBLIC_SUPABASE_URL.startsWith("http")
-  );
+export const publicSupabaseUrl = () =>
+  process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
 
-export const supabaseUrl = () => process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
-
-export const supabaseAnonKey = () =>
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+export const publicSupabaseAnonKey = () =>
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
   "";
 
+export const hasSupabase = () =>
+  Boolean(
+    publicSupabaseUrl().startsWith("http") && publicSupabaseAnonKey()
+  );
+
+export const supabaseUrl = () =>
+  publicSupabaseUrl() || process.env.SUPABASE_URL?.trim() || "";
+
+export const supabaseAnonKey = () =>
+  publicSupabaseAnonKey() ||
+  process.env.SUPABASE_PUBLISHABLE_KEY?.trim() ||
+  process.env.SUPABASE_ANON_KEY?.trim() ||
+  "";
+
+export const hasServerSupabase = () =>
+  Boolean(supabaseUrl().startsWith("http") && supabaseAnonKey());
+
 export const supabaseServiceKey = () =>
-  process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+  process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+  process.env.SUPABASE_SECRET_KEY?.trim() ||
+  "";
 
 export const hasServiceRole = () =>
   Boolean(supabaseUrl() && supabaseServiceKey());
@@ -39,9 +51,9 @@ export const hasTurnstile = () =>
   Boolean(turnstileSiteKey() && turnstileSecretKey());
 
 export function assertConfigured(label: string) {
-  if (!hasSupabase()) {
+  if (!hasServerSupabase()) {
     throw new Error(
-      `Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (${label}).`
+      `Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL or SUPABASE_URL and a publishable/anon key (${label}).`
     );
   }
 }

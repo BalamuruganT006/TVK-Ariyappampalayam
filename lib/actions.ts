@@ -1,5 +1,6 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import {
   complaintDraftSchema,
@@ -8,32 +9,26 @@ import {
   trackByTicketSchema,
 } from "@/lib/validation";
 import { MAX_PHOTOS } from "@/lib/constants";
-import { validateComplaintPhotoPath } from "@/lib/stability";
+import { validatePhotoFile } from "@/lib/stability";
 import {
-  hasSupabase,
+  hasServiceRole,
   hasTurnstile,
   turnstileSecretKey,
 } from "@/lib/config";
 import { notifyWardAdminOfNewComplaint } from "@/lib/notify";
-import { createClient } from "@/lib/supabase/server";
+import { getSignedPhotoUrl, ISSUE_PHOTO_BUCKET } from "@/lib/storage";
+import { createAdminClient } from "@/lib/supabase/admin";
+import {
+  clientIp,
+  consumeRateLimit,
+  RATE_LIMITS,
+  rateLimitKey,
+} from "@/lib/rate-limit";
 import type { Complaint, ComplaintUpdate, TrackResult } from "@/lib/types";
 
 export type ActionResult<T> =
   | { ok: true; data: T }
   | { ok: false; error: string };
-
-interface SubmitInput {
-  name: string;
-  phone: string;
-  ward_id: string;
-  category: string;
-  description: string;
-  lat: number | null;
-  lng: number | null;
-  address_text: string;
-  photoNames: string[];
-  turnstileToken?: string;
-}
 
 interface FileComplaintRow {
   id: string;
@@ -50,53 +45,103 @@ interface TrackRow {
   due_at: string;
   ward_number: number | null;
   ward_name_ta: string | null;
-  staff_name: string | null;
   updates: Pick<ComplaintUpdate, "action" | "note" | "created_at">[] | null;
   proof_photos: string[] | null;
 }
 
 export async function submitComplaint(
-  input: SubmitInput
+  formData: FormData
 ): Promise<
   ActionResult<{
     ticket_no: string;
     due_at: string;
   }>
 > {
+  const latRaw = field(formData, "lat");
+  const lngRaw = field(formData, "lng");
+  const lat = latRaw === "" ? null : Number(latRaw);
+  const lng = lngRaw === "" ? null : Number(lngRaw);
+
+  if (
+    (lat !== null && !Number.isFinite(lat)) ||
+    (lng !== null && !Number.isFinite(lng))
+  ) {
+    return { ok: false, error: "locationPartial" };
+  }
+
   const parsed = complaintDraftSchema.safeParse({
-    ...input,
-    phone: normalizePhone(input.phone),
+    name: field(formData, "name"),
+    phone: normalizePhone(field(formData, "phone")),
+    ward_id: field(formData, "ward_id"),
+    category: field(formData, "category"),
+    description: field(formData, "description"),
+    lat,
+    lng,
+    address_text: field(formData, "address_text"),
   });
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "error" };
   }
 
-  const photoUrls = input.photoNames.filter(
-    (url) => typeof url === "string" && url.length > 0
-  );
-  if (photoUrls.length < 1 || photoUrls.length > MAX_PHOTOS) {
+  const files = formData
+    .getAll("photos")
+    .filter((entry): entry is File => entry instanceof File);
+
+  if (files.length < 1) {
     return { ok: false, error: "photoRequired" };
   }
-  if (
-    photoUrls.some(
-      (url) => !validateComplaintPhotoPath(url, parsed.data.ward_id)
-    )
-  ) {
+  if (files.length > MAX_PHOTOS) {
+    return { ok: false, error: "photoLimit" };
+  }
+  if (!files.every((file) => validatePhotoFile(file))) {
     return { ok: false, error: "error" };
   }
   if (parsed.data.lat === null !== (parsed.data.lng === null)) {
     return { ok: false, error: "locationPartial" };
   }
 
-  if (!(await verifyTurnstile(input.turnstileToken))) {
+  if (!(await verifyTurnstile(field(formData, "turnstileToken")))) {
     return { ok: false, error: "captchaFailed" };
   }
 
-  if (!hasSupabase()) {
+  if (!hasServiceRole()) {
     return { ok: false, error: "notConfigured" };
   }
 
-  const supabase = await createClient();
+  const ipLimit = await consumeRateLimit(
+    rateLimitKey("submit-ip", await clientIp()),
+    RATE_LIMITS.submitIp
+  );
+  if (ipLimit === "limited") return { ok: false, error: "rateLimited" };
+  if (ipLimit === "error") return { ok: false, error: "error" };
+
+  const phoneLimit = await consumeRateLimit(
+    rateLimitKey("submit-phone", parsed.data.phone),
+    RATE_LIMITS.submitPhone
+  );
+  if (phoneLimit === "limited") return { ok: false, error: "rateLimited" };
+  if (phoneLimit === "error") return { ok: false, error: "error" };
+
+  const supabase = createAdminClient();
+  const uploaded: string[] = [];
+
+  for (const file of files) {
+    const extension = extensionForMime(file.type);
+    const path = `issue/${parsed.data.ward_id}/${randomUUID()}.${extension}`;
+    const { error } = await supabase.storage
+      .from(ISSUE_PHOTO_BUCKET)
+      .upload(path, file, {
+        contentType: file.type,
+        upsert: false,
+      });
+
+    if (error) {
+      await removeIssuePhotos(supabase, uploaded);
+      return { ok: false, error: "error" };
+    }
+    uploaded.push(path);
+  }
+
   const { data, error } = await supabase.rpc("file_complaint", {
     p_ward_id: parsed.data.ward_id,
     p_category: parsed.data.category,
@@ -106,10 +151,11 @@ export async function submitComplaint(
     p_lat: parsed.data.lat,
     p_lng: parsed.data.lng,
     p_address_text: parsed.data.address_text ?? "",
-    p_photo_urls: photoUrls,
+    p_photo_urls: uploaded,
   });
 
   if (error) {
+    await removeIssuePhotos(supabase, uploaded);
     return {
       ok: false,
       error: mapFileComplaintError(error.message, parsed.data.description),
@@ -117,7 +163,10 @@ export async function submitComplaint(
   }
 
   const row = ((data ?? []) as unknown as FileComplaintRow[])[0];
-  if (!row) return { ok: false, error: "error" };
+  if (!row) {
+    await removeIssuePhotos(supabase, uploaded);
+    return { ok: false, error: "error" };
+  }
 
   await notifyWardAdminOfNewComplaint({
     ticketNo: row.ticket_no,
@@ -147,11 +196,18 @@ export async function trackComplaint(input: {
     return { ok: false, error: "phoneInvalid" };
   }
 
-  if (!hasSupabase()) {
+  if (!hasServiceRole()) {
     return { ok: false, error: "notConfigured" };
   }
 
-  const supabase = await createClient();
+  const limit = await consumeRateLimit(
+    rateLimitKey("track-ip", await clientIp()),
+    RATE_LIMITS.trackIp
+  );
+  if (limit === "limited") return { ok: false, error: "rateLimited" };
+  if (limit === "error") return { ok: false, error: "error" };
+
+  const supabase = createAdminClient();
   const { data, error } = await supabase.rpc("track_complaint_search", {
     p_ticket: ticket ?? null,
     p_phone: phone ?? null,
@@ -161,6 +217,13 @@ export async function trackComplaint(input: {
 
   const row = ((data ?? []) as unknown as TrackRow[])[0];
   if (!row) return { ok: false, error: "notFound" };
+
+  const proofPaths = row.proof_photos ?? [];
+  const proofUrls = (
+    await Promise.all(
+      proofPaths.map((path) => getSignedPhotoUrl(supabase, path, "proof"))
+    )
+  ).filter((url): url is string => Boolean(url));
 
   return {
     ok: true,
@@ -173,11 +236,29 @@ export async function trackComplaint(input: {
       description: row.description,
       created_at: row.created_at,
       due_at: row.due_at,
-      staff_name: row.staff_name ?? null,
       updates: row.updates ?? [],
-      proof_photos: row.proof_photos ?? [],
+      proof_urls: proofUrls,
     },
   };
+}
+
+function field(formData: FormData, name: string): string {
+  const value = formData.get(name);
+  return typeof value === "string" ? value : "";
+}
+
+function extensionForMime(type: string): string {
+  if (type === "image/png") return "png";
+  if (type === "image/webp") return "webp";
+  return "jpg";
+}
+
+async function removeIssuePhotos(
+  supabase: ReturnType<typeof createAdminClient>,
+  paths: string[]
+): Promise<void> {
+  if (paths.length === 0) return;
+  await supabase.storage.from(ISSUE_PHOTO_BUCKET).remove(paths);
 }
 
 function mapFileComplaintError(message: string, description: string): string {

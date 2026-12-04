@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { hasServiceRole } from "@/lib/config";
 import { getWards } from "@/lib/wards";
 import { ComplaintForm } from "@/components/complaint-form";
 import { ComplaintRealtime } from "@/components/complaint-realtime";
@@ -23,7 +24,7 @@ export default async function FilePage({
       </h1>
       <p className="mt-1 text-sm text-zinc-600">{t("subtitle")}</p>
 
-      <ComplaintForm wards={wards} />
+      <ComplaintForm wards={wards} configured={hasServiceRole()} />
     </div>
   );
 }

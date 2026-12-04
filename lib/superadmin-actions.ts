@@ -3,7 +3,7 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { hasSupabase } from "@/lib/config";
+import { hasServerSupabase } from "@/lib/config";
 import { requireStaff, signInStaff, signOutStaff } from "@/lib/auth";
 import {
   hydrateSupabaseComplaintDetail,
@@ -111,7 +111,7 @@ export interface SuperComplaintListItem {
 // ─── Auth helper ──────────────────────────────────────────────────────────────
 
 async function requireSuperAdmin() {
-  if (!hasSupabase()) return null;
+  if (!hasServerSupabase()) return null;
   const session = await requireStaff(["super_admin"]);
   if (!session) return null;
   const supabase = await createClient();

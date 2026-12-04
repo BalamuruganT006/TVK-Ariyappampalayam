@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getSuperAdminComplaintDetail } from "@/lib/superadmin-actions";
+import { hasServiceRole } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getSignedPhotoUrl } from "@/lib/storage";
 import { statusBadge } from "@/components/ui";
 import { ComplaintRealtime } from "@/components/complaint-realtime";
@@ -73,13 +75,15 @@ export default async function SuperAdminComplaintDetailPage({
   const issuePhotos = complaint.photos.filter((p) => p.kind === "issue");
   const proofPhotos = complaint.photos.filter((p) => p.kind === "proof");
 
-  const supabase = await createClient();
+  const photoClient = hasServiceRole()
+    ? createAdminClient()
+    : await createClient();
   const [issuePhotoUrls, proofPhotoUrls] = await Promise.all([
     Promise.all(
-      issuePhotos.map((p) => getSignedPhotoUrl(supabase, p.url, "issue"))
+      issuePhotos.map((p) => getSignedPhotoUrl(photoClient, p.url, "issue"))
     ),
     Promise.all(
-      proofPhotos.map((p) => getSignedPhotoUrl(supabase, p.url, "proof"))
+      proofPhotos.map((p) => getSignedPhotoUrl(photoClient, p.url, "proof"))
     ),
   ]);
 

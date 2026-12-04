@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { hasSupabase } from "@/lib/config";
+import { hasServerSupabase } from "@/lib/config";
 import { getSeedWardOptions } from "@/lib/seed";
 import { createClient } from "@/lib/supabase/server";
 import type { AppLocale } from "@/i18n/routing";
@@ -39,7 +39,7 @@ function mapWardRow(
 export async function getWards(locale: AppLocale): Promise<WardOption[]> {
   let client: ReturnType<typeof createSupabaseClient> | null = null;
 
-  if (hasSupabase()) {
+  if (hasServerSupabase()) {
     client = (await createClient()) as unknown as ReturnType<
       typeof createSupabaseClient
     >;

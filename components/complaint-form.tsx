@@ -5,15 +5,14 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import imageCompression from "browser-image-compression";
 import { submitComplaint } from "@/lib/actions";
-import { hasSupabase, turnstileSiteKey } from "@/lib/config";
+import { turnstileSiteKey } from "@/lib/config";
 import {
   actionErrorKey,
   normalizeIndianPhone,
   safeActionError,
   validatePhotoFile,
 } from "@/lib/stability";
-import { createClient } from "@/lib/supabase/client";
-import { ISSUE_PHOTO_BUCKET, MAX_PHOTOS, MAX_PHOTO_MB } from "@/lib/constants";
+import { MAX_PHOTOS, MAX_PHOTO_MB } from "@/lib/constants";
 import type { WardOption } from "@/lib/wards";
 import { Button, Field, Select, TextArea, TextInput } from "@/components/ui";
 import { Turnstile } from "@/components/turnstile";
@@ -31,7 +30,13 @@ interface PendingPhoto {
   file: File;
 }
 
-export function ComplaintForm({ wards }: { wards: WardOption[] }) {
+export function ComplaintForm({
+  wards,
+  configured,
+}: {
+  wards: WardOption[];
+  configured: boolean;
+}) {
   const t = useTranslations("file");
   const tS = useTranslations("success");
   const tCommon = useTranslations("common");
@@ -39,7 +44,6 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
   const tWards = useTranslations("wards");
   const locale = useLocale();
   const router = useRouter();
-  const supabaseReady = hasSupabase();
 
   const [step, setStep] = useState<Step>("details");
 
@@ -152,19 +156,28 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
 
     setBusy(true);
     try {
-      const paths = await uploadPhotos();
-      const res = await submitComplaint({
-        name: name.trim(),
-        phone: normalizedPhone,
-        ward_id: wardId,
-        category,
-        description: description.trim(),
-        lat: latLng?.lat ?? null,
-        lng: latLng?.lng ?? null,
-        address_text: "",
-        photoNames: paths,
-        turnstileToken: turnstileToken ?? undefined,
+      const formData = new FormData();
+      formData.set("name", name.trim());
+      formData.set("phone", normalizedPhone);
+      formData.set("ward_id", wardId);
+      formData.set("category", category);
+      formData.set("description", description.trim());
+      formData.set("lat", latLng ? String(latLng.lat) : "");
+      formData.set("lng", latLng ? String(latLng.lng) : "");
+      formData.set("address_text", "");
+      if (turnstileToken) formData.set("turnstileToken", turnstileToken);
+      photos.forEach((photo, index) => {
+        formData.append(
+          "photos",
+          new File(
+            [photo.file],
+            `photo-${index + 1}.${extensionFor(photo.file)}`,
+            { type: photo.file.type || "image/jpeg" }
+          )
+        );
       });
+
+      const res = await submitComplaint(formData);
       if (!res.ok) {
         setErrors((prev) => ({
           ...prev,
@@ -186,27 +199,6 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
     } finally {
       setBusy(false);
     }
-  };
-
-  const uploadPhotos = async (): Promise<string[]> => {
-    if (!hasSupabase()) {
-      throw new Error("notConfigured");
-    }
-    const supabase = createClient();
-    const paths: string[] = [];
-    for (const photo of photos) {
-      const path = `issue/${wardId}/${crypto.randomUUID()}.${extensionFor(
-        photo.file
-      )}`;
-      const { error } = await supabase.storage
-        .from(ISSUE_PHOTO_BUCKET)
-        .upload(path, photo.file, {
-          contentType: photo.file.type || "image/jpeg",
-        });
-      if (error) throw error;
-      paths.push(path);
-    }
-    return paths;
   };
 
   if (step === "success" && result) {
@@ -267,7 +259,7 @@ export function ComplaintForm({ wards }: { wards: WardOption[] }) {
 
   return (
     <form className="card mt-8 space-y-6 p-6 sm:p-8" onSubmit={submit}>
-      {!supabaseReady && (
+      {!configured && (
         <p
           role="alert"
           className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"

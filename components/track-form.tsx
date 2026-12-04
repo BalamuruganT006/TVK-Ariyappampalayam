@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { trackComplaint } from "@/lib/actions";
 import { hasSupabase } from "@/lib/config";
-import { getSignedPhotoUrl } from "@/lib/storage";
 import { subscribeToTicketUpdates } from "@/lib/realtime";
 import { createClient } from "@/lib/supabase/client";
 import type { TrackResult } from "@/lib/types";
@@ -26,17 +25,7 @@ export function TrackForm() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<TrackResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [proofUrls, setProofUrls] = useState<string[]>([]);
   const activeTicketRef = useRef<string | null>(null);
-
-  const resolveProofUrls = useCallback(async (paths: string[]) => {
-    if (paths.length === 0 || !hasSupabase()) return [];
-    const supabase = createClient();
-    const urls = await Promise.all(
-      paths.map((path) => getSignedPhotoUrl(supabase, path, "proof"))
-    );
-    return urls.filter((url): url is string => Boolean(url));
-  }, []);
 
   const refreshActiveTicket = useCallback(async () => {
     const ticketNo = activeTicketRef.current;
@@ -46,11 +35,7 @@ export function TrackForm() {
     if (!res.ok || activeTicketRef.current !== ticketNo) return;
 
     setResult(res.data);
-    const urls = await resolveProofUrls(res.data.proof_photos);
-    if (activeTicketRef.current === ticketNo) {
-      setProofUrls(urls);
-    }
-  }, [resolveProofUrls]);
+  }, []);
 
   useEffect(() => {
     const ticketNo = result?.ticket_no ?? null;
@@ -96,7 +81,6 @@ export function TrackForm() {
     setBusy(true);
     setError(null);
     setResult(null);
-    setProofUrls([]);
     activeTicketRef.current = null;
 
     const input =
@@ -114,12 +98,15 @@ export function TrackForm() {
 
     activeTicketRef.current = res.data.ticket_no;
     setResult(res.data);
-    setProofUrls(await resolveProofUrls(res.data.proof_photos));
   };
 
   const errorMessage = (key: string) => {
     if (key === "notFound") return t("notFound");
-    if (key === "phoneInvalid" || key === "inputRequired") {
+    if (
+      key === "phoneInvalid" ||
+      key === "inputRequired" ||
+      key === "rateLimited"
+    ) {
       return t(`errors.${key}`);
     }
     if (key === "notConfigured") return t("errors.notConfigured");
@@ -138,7 +125,6 @@ export function TrackForm() {
                 setMode(m);
                 setResult(null);
                 setError(null);
-                setProofUrls([]);
               }}
               className={`min-tap rounded-l-lg px-4 py-2 text-sm font-semibold transition-colors ${
                 mode === m
@@ -224,16 +210,6 @@ export function TrackForm() {
                 {fmt(result.created_at, locale)}
               </dd>
             </div>
-            {result.staff_name && (
-              <div>
-                <dt className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                  {t("staff")}
-                </dt>
-                <dd className="mt-1 font-medium text-foreground">
-                  {result.staff_name}
-                </dd>
-              </div>
-            )}
             <div className="sm:col-span-2">
               <dt className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
                 {t("due")}
@@ -270,13 +246,13 @@ export function TrackForm() {
             </ol>
           </div>
 
-          {proofUrls.length > 0 && (
+          {result.proof_urls.length > 0 && (
             <div className="px-6 py-5">
               <h3 className="text-sm font-semibold text-foreground">
                 {t("proofHint")}
               </h3>
               <div className="mt-3 flex flex-wrap gap-3">
-                {proofUrls.map((url, i) => (
+                {result.proof_urls.map((url, i) => (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     key={i}

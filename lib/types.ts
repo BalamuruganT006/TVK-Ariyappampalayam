@@ -84,9 +84,8 @@ export interface TrackResult {
   description: string;
   created_at: string;
   due_at: string;
-  staff_name: string | null;
   updates: Pick<ComplaintUpdate, "action" | "note" | "created_at">[];
-  proof_photos: string[];
+  proof_urls: string[];
 }
 
 export interface UserRow {

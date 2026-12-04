@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getStaffSession } from "@/lib/auth";
-import { hasSupabase } from "@/lib/config";
+import { hasServerSupabase } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import { AdminNav } from "@/components/admin/admin-nav";
 
@@ -9,7 +9,7 @@ async function zoneName(
   zoneId: string | null,
   locale: string
 ): Promise<string> {
-  if (!zoneId || !hasSupabase()) return "";
+  if (!zoneId || !hasServerSupabase()) return "";
 
   const supabase = await createClient();
   const { data } = await supabase

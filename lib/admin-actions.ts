@@ -1,10 +1,13 @@
 "use server";
 
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { hasSupabase } from "@/lib/config";
-import { validateProofPhotoPath } from "@/lib/stability";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { hasServerSupabase, hasServiceRole } from "@/lib/config";
+import { validatePhotoFile } from "@/lib/stability";
+import { PROOF_PHOTO_BUCKET } from "@/lib/storage";
 import { requireStaff, signInStaff, signOutStaff } from "@/lib/auth";
 import {
   hydrateSupabaseComplaintDetail,
@@ -167,7 +170,7 @@ export async function getWardDashboardStats(): Promise<
   if (!session) return { ok: false, error: "unauthorized" };
   if (!session.ward_id) return { ok: false, error: "noWard" };
 
-  if (!hasSupabase()) return { ok: false, error: "error" };
+  if (!hasServerSupabase()) return { ok: false, error: "error" };
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -200,7 +203,7 @@ export async function listWardComplaints(filters?: {
   const category = filters?.category?.trim() || undefined;
   const q = filters?.q?.trim() || undefined;
 
-  if (!hasSupabase()) return { ok: false, error: "error" };
+  if (!hasServerSupabase()) return { ok: false, error: "error" };
 
   const supabase = await createClient();
   const from = (page - 1) * PAGE_SIZE;
@@ -263,7 +266,7 @@ export async function getComplaintDetail(
   if (!session) return { ok: false, error: "unauthorized" };
   if (!session.ward_id) return { ok: false, error: "noWard" };
 
-  if (!hasSupabase()) return { ok: false, error: "error" };
+  if (!hasServerSupabase()) return { ok: false, error: "error" };
 
   const supabase = await createClient();
   const { data: complaint, error: cErr } = await supabase
@@ -312,7 +315,7 @@ export async function updateComplaintStatus(input: {
 
   const note = input.note?.trim() || reason || null;
 
-  if (!hasSupabase()) return { ok: false, error: "error" };
+  if (!hasServerSupabase()) return { ok: false, error: "error" };
 
   const supabase = await createClient();
   const { data: complaint, error: fetchErr } = await supabase
@@ -381,23 +384,25 @@ export async function updateComplaintStatus(input: {
 
 // ─── Proof photo ──────────────────────────────────────────────────────────────
 
-export async function addProofPhoto(
-  complaintId: string,
-  photoPath: string
+export async function uploadProofPhoto(
+  formData: FormData
 ): Promise<ActionResult<void>> {
   const session = await requireWardSession();
   if (!session) return { ok: false, error: "unauthorized" };
   if (!session.ward_id) return { ok: false, error: "noWard" };
-  if (!photoPath.trim()) return { ok: false, error: "error" };
-  if (
-    !validateProofPhotoPath(photoPath.trim(), session.ward_id, complaintId)
-  ) {
-    return { ok: false, error: "error" };
-  }
 
-  if (!hasSupabase()) return { ok: false, error: "error" };
+  const complaintField = formData.get("complaint_id");
+  const complaintId =
+    typeof complaintField === "string" ? complaintField.trim() : "";
+  if (!complaintId) return { ok: false, error: "error" };
 
-  const supabase = await createClient();
+  const file = formData.get("photo");
+  if (!(file instanceof File)) return { ok: false, error: "proofRequired" };
+  if (!validatePhotoFile(file)) return { ok: false, error: "error" };
+
+  if (!hasServiceRole()) return { ok: false, error: "error" };
+
+  const supabase = createAdminClient();
   const { data: complaint } = await supabase
     .from("complaints")
     .select("id")
@@ -406,13 +411,32 @@ export async function addProofPhoto(
     .single();
   if (!complaint) return { ok: false, error: "notFound" };
 
+  const extension =
+    file.type === "image/png"
+      ? "png"
+      : file.type === "image/webp"
+        ? "webp"
+        : "jpg";
+  const storagePath = `proof/${session.ward_id}/${complaintId}/${randomUUID()}.${extension}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from(PROOF_PHOTO_BUCKET)
+    .upload(storagePath, file, {
+      contentType: file.type,
+      upsert: false,
+    });
+  if (uploadError) return { ok: false, error: "error" };
+
   const { error } = await supabase.from("complaint_photos").insert({
     complaint_id: complaintId,
-    url: photoPath,
+    url: storagePath,
     kind: "proof",
     uploaded_by: session.id,
   });
-  if (error) return { ok: false, error: "error" };
+  if (error) {
+    await supabase.storage.from(PROOF_PHOTO_BUCKET).remove([storagePath]);
+    return { ok: false, error: "error" };
+  }
 
   const { error: updateErr } = await supabase.from("complaint_updates").insert({
     complaint_id: complaintId,
@@ -434,7 +458,7 @@ export async function listUnreadWardNotifications(): Promise<
   const session = await requireWardSession();
   if (!session) return { ok: false, error: "unauthorized" };
   if (!session.ward_id) return { ok: false, error: "noWard" };
-  if (!hasSupabase()) return { ok: false, error: "error" };
+  if (!hasServerSupabase()) return { ok: false, error: "error" };
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -469,7 +493,7 @@ export async function markWardNotificationRead(
   if (!session) return { ok: false, error: "unauthorized" };
   if (!session.ward_id) return { ok: false, error: "noWard" };
   if (!notificationId.trim()) return { ok: false, error: "error" };
-  if (!hasSupabase()) return { ok: false, error: "error" };
+  if (!hasServerSupabase()) return { ok: false, error: "error" };
 
   const supabase = await createClient();
   const { error } = await supabase
