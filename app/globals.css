@@ -1,94 +1,327 @@
 @import "tailwindcss";
 
-/* TVK Ward Portal design tokens (approval pending: no official assets used) */
-@theme {
-  --color-primary: #a00000;
-  --color-primary-dark: #6e0000;
-  --color-accent: #e8b33a;
-  --color-surface: #ffffff;
-  --color-bg: #f7f4f0;
-  --color-danger: #d93025;
-  --color-success: #1e8e3e;
-  --color-background: #ffffff;
-  --color-foreground: #171717;
+/* ==========================================================================
+   Civic Ledger design system
+   Direction: calm, accountable civic service on warm paper.
+   One type scale, one space rhythm, one accent, three ink levels.
+   ========================================================================== */
 
+@theme {
+  /* Type */
   --font-sans: var(--font-mukta), var(--font-inter), ui-sans-serif, system-ui,
     sans-serif;
   --font-tamil: var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
+
+  /* Color ramp */
+  --color-primary: #8a1c1f;
+  --color-primary-dark: #5d1215;
+  --color-primary-soft: #f3e5e4;
+  --color-accent: #c9a227;
+  --color-accent-dark: #7a5c0e;
+  --color-accent-soft: #f7edd2;
+  --color-surface: #fffdfa;
+  --color-bg: #f6f2ec;
+  --color-background: #fffdfa;
+  --color-foreground: #1c1917;
+  --color-ink-2: #57534e;
+  --color-ink-3: #7a7269;
+  --color-line: #e6ddd2;
+
+  /* Semantic */
+  --color-danger: #b42318;
+  --color-danger-soft: #fdeceb;
+  --color-success: #1c7a4d;
+  --color-success-soft: #e8f5ee;
+  --color-warning: #a55a07;
+  --color-warning-soft: #fdf3e3;
+  --color-info: #1d4f91;
+  --color-info-soft: #eaf1fb;
+
+  /* Motion */
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-slow: 320ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
-body {
-  background-color: var(--color-bg);
-  background-image: linear-gradient(
-      rgba(247, 244, 240, 0.9),
-      rgba(247, 244, 240, 0.9)
-    ),
-    url("/hero.png");
-  background-position: center top;
-  background-repeat: no-repeat;
-  background-attachment: scroll;
-  background-size: min(100%, 1200px) auto;
-  color: var(--color-foreground);
-  font-family: var(--font-sans);
+@layer base {
+  :root {
+    --radius-control: 0.65rem;
+    --radius-card: 1rem;
+    --radius-pill: 999px;
+    --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.04),
+      0 8px 24px -18px rgba(28, 25, 23, 0.35);
+    --shadow-overlay: 0 10px 30px -12px rgba(28, 25, 23, 0.3);
+  }
+
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-bg);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-foreground);
+  }
 }
 
-/* Section eyebrow label, upper-cased small caps */
-.eyebrow {
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-primary);
+@layer components {
+  /* Section eyebrow label, small caps */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 1.1rem;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--color-accent);
+  }
+
+  /* Brand band for public hero surfaces */
+  .hero-band {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(
+      135deg,
+      var(--color-primary-dark) 0%,
+      var(--color-primary) 62%,
+      #741719 100%
+    );
+  }
+
+  .hero-band::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      58% 90% at 88% 8%,
+      color-mix(in srgb, var(--color-accent) 26%, transparent) 0%,
+      transparent 62%
+    );
+  }
+
+  .card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-flat {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+
+  .field-input {
+    width: 100%;
+    min-height: 3rem;
+    border-radius: var(--radius-control);
+    border: 1px solid #d8cec2;
+    background-color: var(--color-surface);
+    padding: 0.7rem 0.9rem;
+    font-size: 1rem;
+    color: var(--color-foreground);
+    transition: border-color var(--dur) var(--ease),
+      box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  }
+
+  .field-input::placeholder {
+    color: var(--color-ink-3);
+  }
+
+  .field-input:hover:not(:disabled) {
+    border-color: #c7bcae;
+  }
+
+  .field-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
+  }
+
+  .field-input:disabled {
+    background-color: #f4efe8;
+    color: var(--color-ink-3);
+    cursor: not-allowed;
+  }
+
+  .field-input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+    background-color: #fffafa;
+  }
+
+  .field-input[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 16%, transparent);
+  }
+
+  .min-tap {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .surface-panel {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: #ece5dc;
+    border-radius: var(--radius-control);
+  }
+
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.55) 50%,
+      transparent 100%
+    );
+    animation: skeleton-sweep 1.5s var(--ease) infinite;
+  }
+
+  .confirm-dialog {
+    width: min(28rem, calc(100vw - 2rem));
+    max-width: none;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+    color: var(--color-foreground);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .confirm-dialog::backdrop {
+    background: rgba(28, 22, 18, 0.45);
+    backdrop-filter: blur(2px);
+  }
+
+  .animate-rise {
+    animation: rise var(--dur-slow) var(--ease-out) both;
+  }
+
+  .animate-fade {
+    animation: fade var(--dur) var(--ease-out) both;
+  }
 }
 
-/* Hero band with dark crimson overlay (image replacement for v1) */
-.hero-band {
-  background: linear-gradient(
-    115deg,
-    var(--color-primary-dark) 0%,
-    var(--color-primary) 55%,
-    var(--color-primary) 100%
-  );
-  position: relative;
-  isolation: isolate;
+@keyframes skeleton-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 3px;
+  pointer-events: none;
   overflow: hidden;
 }
 
-.hero-band::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(
-    60% 90% at 85% 10%,
-    color-mix(in srgb, var(--color-accent) 22%, transparent) 0%,
-    transparent 60%
+.nav-progress__bar {
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-accent),
+    var(--color-primary),
+    transparent
   );
+  animation: nav-progress 1.1s var(--ease) infinite;
 }
 
-.card {
-  background-color: var(--color-surface);
-  border: 1px solid #e7e0d8;
-  border-radius: 1rem;
+@keyframes nav-progress {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(360%);
+  }
 }
 
-.field-input {
-  width: 100%;
-  border-radius: 0.6rem;
-  border: 1px solid #d6cec3;
-  background-color: var(--color-surface);
-  padding: 0.75rem 0.9rem;
-  font-size: 1rem;
-  min-height: 3rem;
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress__bar {
+    width: 100%;
+    opacity: 0.7;
+  }
 }
 
-.field-input:focus {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
-  border-color: transparent;
-}
-
-.min-tap {
-  min-height: 44px;
-  min-width: 44px;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

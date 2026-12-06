@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getOverallStats, getAllWardStats } from "@/lib/superadmin-actions";
 import { ComplaintRealtime } from "@/components/complaint-realtime";
+import { ErrorState } from "@/components/error-state";
 import {
   ComplaintPipeline,
   StatusDonut,
@@ -59,7 +60,17 @@ export default async function SuperAdminDashboardPage({
   const t = await getTranslations({ locale, namespace: "superAdmin.dashboard" });
   const tp = await getTranslations({ locale, namespace: "process" });
 
-  const stats = statsResult.ok ? statsResult.data! : null;
+  if (!statsResult.ok || !wardStatsResult.ok) {
+    return (
+      <div className="space-y-6">
+        <ComplaintRealtime />
+        <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
+        <ErrorState title={t("loadError")} />
+      </div>
+    );
+  }
+
+  const stats = statsResult.data!;
   const wardStats = wardStatsResult.ok
     ? [...wardStatsResult.data!].sort((a, b) => b.overdueCount - a.overdueCount)
     : [];
@@ -113,39 +124,33 @@ export default async function SuperAdminDashboardPage({
       <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
 
       {/* Summary cards */}
-      {stats ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
-          <StatCard label={t("totalComplaints")} value={stats.totalComplaints} />
-          <StatCard label={t("openComplaints")} value={stats.openComplaints} />
-          <StatCard
-            label={t("overdueComplaints")}
-            value={stats.overdueComplaints}
-            colorClass={stats.overdueComplaints > 0 ? "text-danger" : "text-success"}
-          />
-          <StatCard
-            label={t("resolvedToday")}
-            value={stats.resolvedToday}
-            colorClass="text-success"
-          />
-          <StatCard
-            label={t("resolutionRate")}
-            value={`${stats.resolutionRate.toFixed(1)}%`}
-            colorClass={resolutionRateColor(stats.resolutionRate)}
-          />
-          <StatCard
-            label={t("avgResolutionHours")}
-            value={
-              stats.avgResolutionHours != null
-                ? stats.avgResolutionHours.toFixed(1)
-                : "—"
-            }
-          />
-        </div>
-      ) : (
-        <div className="card px-6 py-5 text-sm text-zinc-500">
-          Could not load overall stats.
-        </div>
-      )}
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
+        <StatCard label={t("totalComplaints")} value={stats.totalComplaints} />
+        <StatCard label={t("openComplaints")} value={stats.openComplaints} />
+        <StatCard
+          label={t("overdueComplaints")}
+          value={stats.overdueComplaints}
+          colorClass={stats.overdueComplaints > 0 ? "text-danger" : "text-success"}
+        />
+        <StatCard
+          label={t("resolvedToday")}
+          value={stats.resolvedToday}
+          colorClass="text-success"
+        />
+        <StatCard
+          label={t("resolutionRate")}
+          value={`${stats.resolutionRate.toFixed(1)}%`}
+          colorClass={resolutionRateColor(stats.resolutionRate)}
+        />
+        <StatCard
+          label={t("avgResolutionHours")}
+          value={
+            stats.avgResolutionHours != null
+              ? stats.avgResolutionHours.toFixed(1)
+              : "—"
+          }
+        />
+      </div>
 
       {/* Complaint process visuals */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -204,7 +209,7 @@ export default async function SuperAdminDashboardPage({
                     colSpan={5}
                     className="px-4 py-8 text-center text-zinc-400"
                   >
-                    🏙️ No ward data available.
+                    {t("noWardData")}
                   </td>
                 </tr>
               ) : (

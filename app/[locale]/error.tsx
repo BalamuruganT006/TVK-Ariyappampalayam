@@ -27,7 +27,7 @@ export default function LocaleErrorPage({
             onClick={() => retry()}
             className="min-tap inline-flex items-center justify-center rounded-lg bg-primary px-6 font-semibold text-background transition-colors hover:bg-primary-dark"
           >
-            {t("back")}
+            {t("retry")}
           </button>
           <Link
             href="/"

@@ -10,6 +10,7 @@
     "staff": "Assigned to",
     "errors": {
       "phoneInvalid": "Enter a valid 10-digit number",
+      "ticketInvalid": "Enter a ticket number like W-2026-000123",
       "inputRequired": "Enter a ticket number or phone number",
       "rateLimited": "Too many attempts. Please try again later.",
       "notConfigured": "The complaint service is not set up yet. Please try again later."

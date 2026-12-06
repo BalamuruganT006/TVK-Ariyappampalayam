@@ -89,7 +89,7 @@ export default async function WardsPage({
                   colSpan={8}
                   className="px-4 py-10 text-center text-zinc-400"
                 >
-                  🏙️ No wards found.
+                  {t("noWards")}
                 </td>
               </tr>
             ) : (
@@ -129,7 +129,7 @@ export default async function WardsPage({
                           : "bg-zinc-100 text-zinc-500"
                       }`}
                     >
-                      {ward.active ? "✓" : "✗"}
+                      {ward.active ? t("yes") : t("no")}
                     </span>
                   </td>
                   <td className="px-4 py-3">

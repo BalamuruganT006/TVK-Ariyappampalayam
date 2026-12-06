@@ -14,7 +14,14 @@ type NavLink = { href: string; label: string };
 async function buildNavContent(
   locale: string,
   role: AdminNavProps["role"]
-): Promise<{ links: NavLink[]; signOutLabel: string; publicSiteLabel: string }> {
+): Promise<{
+  links: NavLink[];
+  signOutLabel: string;
+  publicSiteLabel: string;
+  navLabel: string;
+}> {
+  const common = await getTranslations({ locale, namespace: "common" });
+  const navLabel = common("adminNavigation");
   if (role === "ward_admin") {
     const t = await getTranslations({ locale, namespace: "admin.nav" });
     return {
@@ -24,6 +31,7 @@ async function buildNavContent(
       ],
       signOutLabel: t("signOut"),
       publicSiteLabel: t("backToPublic"),
+      navLabel,
     };
   } else if (role === "zonal_admin") {
     const t = await getTranslations({ locale, namespace: "zonal.nav" });
@@ -35,6 +43,7 @@ async function buildNavContent(
       ],
       signOutLabel: t("signOut"),
       publicSiteLabel: t("backToPublic"),
+      navLabel,
     };
   } else {
     const t = await getTranslations({ locale, namespace: "superAdmin.nav" });
@@ -49,6 +58,7 @@ async function buildNavContent(
       ],
       signOutLabel: t("signOut"),
       publicSiteLabel: t("backToPublic"),
+      navLabel,
     };
   }
 }
@@ -59,10 +69,8 @@ export async function AdminNav({
   wardName,
   role,
 }: AdminNavProps) {
-  const { links, signOutLabel, publicSiteLabel } = await buildNavContent(
-    locale,
-    role
-  );
+  const { links, signOutLabel, publicSiteLabel, navLabel } =
+    await buildNavContent(locale, role);
 
   return (
     <header className="bg-primary text-white shadow-sm">
@@ -70,7 +78,7 @@ export async function AdminNav({
         {/* Brand mark */}
         <Link
           href={`/${locale}/`}
-          aria-label="TVK — go to public site"
+          aria-label={publicSiteLabel}
           className="flex shrink-0 items-center gap-2"
         >
           <span className="inline-flex h-8 w-12 items-center justify-center rounded bg-primary-dark font-bold tracking-wider text-accent text-sm">
@@ -86,7 +94,10 @@ export async function AdminNav({
         )}
 
         {/* Nav links */}
-        <nav aria-label="Admin navigation" className="flex flex-1 flex-wrap items-center gap-0.5">
+        <nav
+          aria-label={navLabel}
+          className="flex flex-1 flex-wrap items-center gap-0.5"
+        >
           {links.map((link) => (
             <Link
               key={link.href}

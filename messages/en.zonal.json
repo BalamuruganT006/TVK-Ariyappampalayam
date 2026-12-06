@@ -8,7 +8,8 @@
       "loggingIn": "Signing in...",
       "error": "Invalid email or password.",
       "unauthorizedError": "This account does not have zonal admin access.",
-      "accessNote": "Zonal admin access only."
+      "emailInvalid": "Enter a valid email address",
+      "passwordShort": "Password must be at least 6 characters",      "accessNote": "Zonal admin access only."
     },
     "nav": {
       "dashboard": "Overview",
@@ -30,15 +31,20 @@
       "totalCol": "Total",
       "openCol": "Open",
       "overdueCol": "Overdue",
-      "avgCol": "Avg (hrs)",
-      "viewComplaints": "View complaints"
-    },
+        "avgCol": "Avg (hrs)",
+        "viewComplaints": "View complaints",
+        "loadError": "Unable to load dashboard stats. Please try again.",
+        "noZone": "No zone is assigned to your account. Contact a super admin.",
+        "noWardData": "No ward data available."
+      },
     "complaints": {
       "title": "Zone Complaints",
       "subtitle": "All complaints from wards in your zone.",
       "filterAll": "All",
       "allWards": "All wards",
       "noResults": "No complaints found.",
+      "loadError": "Unable to load complaints. Please try again.",
+      "filterLabel": "Filter by status",
       "ticket": "Ticket",
       "ward": "Ward",
       "citizen": "Citizen",
@@ -53,7 +59,8 @@
     "escalations": {
       "title": "Zone Escalations",
       "subtitle": "Complaints in your zone that have passed their SLA deadline.",
-      "noEscalations": "No escalated complaints in your zone.",
+        "noEscalations": "No escalated complaints in your zone.",
+        "loadError": "Unable to load escalations. Please try again.",
       "level": "Level",
       "overdueBy": "Overdue by",
       "hours": "hrs",

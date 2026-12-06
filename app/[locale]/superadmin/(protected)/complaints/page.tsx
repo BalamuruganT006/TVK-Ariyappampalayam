@@ -8,6 +8,8 @@ import {
 } from "@/lib/superadmin-actions";
 import { complaintStatuses, type ComplaintStatus } from "@/lib/constants";
 import { statusBadge } from "@/components/ui";
+import { EmptyState } from "@/components/empty-state";
+import { ErrorState } from "@/components/error-state";
 import { ComplaintRealtime } from "@/components/complaint-realtime";
 import {
   ComplaintPipeline,
@@ -160,7 +162,7 @@ export default async function SuperAdminComplaintsPage({
 
       <div
         role="tablist"
-        aria-label="Filter by status"
+        aria-label={t("filterLabel")}
         className="flex flex-wrap gap-1"
       >
         {tabs.map(({ key, label }) => {
@@ -224,18 +226,9 @@ export default async function SuperAdminComplaintsPage({
         ))}
       </div>
 
-      {!result.ok && (
-        <div className="card p-8 text-center text-sm text-zinc-500">
-          Unable to load complaints. Please try again.
-        </div>
-      )}
+      {!result.ok && <ErrorState title={t("loadError")} />}
 
-      {result.ok && items.length === 0 && (
-        <div className="card p-12 text-center">
-          <p className="mb-3 text-3xl" aria-hidden="true">📭</p>
-          <p className="text-sm font-medium text-zinc-500">{t("noResults")}</p>
-        </div>
-      )}
+      {result.ok && items.length === 0 && <EmptyState title={t("noResults")} />}
 
       {items.length > 0 && (
         <div className="card overflow-hidden">

@@ -7,6 +7,7 @@ import {
 } from "@/lib/admin-actions";
 import type { DashboardStats } from "@/lib/admin-actions";
 import { ComplaintRealtime } from "@/components/complaint-realtime";
+import { ErrorState } from "@/components/error-state";
 import { WardNotifications } from "@/components/admin/ward-notifications";
 import {
   ComplaintPipeline,
@@ -81,15 +82,12 @@ export default async function DashboardPage({
   if (!result.ok) {
     const isNoWard = result.error === "noWard";
     return (
-      <div className="mx-auto max-w-lg py-16 text-center">
+      <div className="mx-auto max-w-lg space-y-4 py-16">
         <ComplaintRealtime />
-        <p className="text-4xl mb-4" aria-hidden="true">🏛️</p>
-        <h1 className="text-xl font-bold text-foreground mb-2">{t("title")}</h1>
-        <p className="text-sm text-zinc-500">
-          {isNoWard
-            ? "No ward is assigned to your account. Contact a super admin."
-            : "Unable to load dashboard stats. Please try again."}
-        </p>
+        <h1 className="text-center text-xl font-bold text-foreground">
+          {t("title")}
+        </h1>
+        <ErrorState title={isNoWard ? t("noWard") : t("loadError")} />
       </div>
     );
   }

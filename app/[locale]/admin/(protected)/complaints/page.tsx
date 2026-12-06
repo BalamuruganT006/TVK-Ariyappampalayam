@@ -9,6 +9,8 @@ import type { ComplaintListItem } from "@/lib/admin-actions";
 import type { ComplaintStatus } from "@/lib/constants";
 import { complaintStatuses } from "@/lib/constants";
 import { statusBadge } from "@/components/ui";
+import { EmptyState } from "@/components/empty-state";
+import { ErrorState } from "@/components/error-state";
 import { ComplaintRealtime } from "@/components/complaint-realtime";
 import {
   ComplaintPipeline,
@@ -152,7 +154,7 @@ export default async function ComplaintsPage({
       {/* Status tab bar */}
       <div
         role="tablist"
-        aria-label="Filter by status"
+        aria-label={t("filterLabel")}
         className="flex flex-wrap gap-1"
       >
         {tabs.map(({ key, label }) => {
@@ -184,19 +186,10 @@ export default async function ComplaintsPage({
       </div>
 
       {/* Error state */}
-      {!result.ok && (
-        <div className="card p-8 text-center text-sm text-zinc-500">
-          Unable to load complaints. Please try again.
-        </div>
-      )}
+      {!result.ok && <ErrorState title={t("loadError")} />}
 
       {/* Empty state */}
-      {result.ok && items.length === 0 && (
-        <div className="card p-12 text-center">
-          <p className="text-3xl mb-3" aria-hidden="true">📭</p>
-          <p className="text-sm font-medium text-zinc-500">{t("noResults")}</p>
-        </div>
-      )}
+      {result.ok && items.length === 0 && <EmptyState title={t("noResults")} />}
 
       {/* Complaints table */}
       {items.length > 0 && (
@@ -207,11 +200,10 @@ export default async function ComplaintsPage({
                 <tr className="border-b border-zinc-100 bg-zinc-50/60 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
                   <th className="px-4 py-3">{t("ticket")}</th>
                   <th className="px-4 py-3 hidden sm:table-cell">
-                    {/* Category label from tCat */}
-                    {tCat("label")}
+                    {t("category")}
                   </th>
                   <th className="px-4 py-3">{t("citizen")}</th>
-                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">{t("status")}</th>
                   <th className="px-4 py-3 hidden md:table-cell">{t("due")}</th>
                   <th className="px-4 py-3 sr-only">{t("viewDetails")}</th>
                 </tr>
@@ -292,11 +284,11 @@ export default async function ComplaintsPage({
                 : "hover:border-primary/50 hover:text-primary"
             }`}
           >
-            ← Previous
+            ← {t("previous")}
           </Link>
 
           <span className="text-sm text-zinc-500">
-            Page {page} of {totalPages}
+            {t("pageOf", { page, total: totalPages })}
           </span>
 
           <Link
@@ -313,7 +305,7 @@ export default async function ComplaintsPage({
                 : "hover:border-primary/50 hover:text-primary"
             }`}
           >
-            Next →
+            {t("next")} →
           </Link>
         </div>
       )}

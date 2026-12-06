@@ -3,8 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { createWard, updateWard } from "@/lib/superadmin-actions";
 import { Button, Field, TextInput } from "@/components/ui";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+
+const PHONE_PATTERN = /^\d{10}$/;
 
 interface WardFormData {
   ward_number: number;
@@ -41,6 +45,12 @@ export function AddWardForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    if (form.incharge_phone && !PHONE_PATTERN.test(form.incharge_phone)) {
+      setError(t("phoneInvalid"));
+      return;
+    }
+
     setBusy(true);
     try {
       const result = await createWard({
@@ -52,7 +62,13 @@ export function AddWardForm() {
         incharge_phone: form.incharge_phone || undefined,
       });
       if (!result.ok) {
-        setError(result.error ?? t("wardNumberExists"));
+        setError(
+          result.error === "wardNumberExists"
+            ? t("wardNumberExists")
+            : result.error === "phoneInvalid"
+              ? t("phoneInvalid")
+              : t("saveError")
+        );
         return;
       }
       setOpen(false);
@@ -65,6 +81,7 @@ export function AddWardForm() {
         incharge_phone: "",
         active: true,
       });
+      toast.success(t("wardAdded"));
       router.refresh();
     } finally {
       setBusy(false);
@@ -152,13 +169,18 @@ export function AddWardForm() {
             value={form.incharge_phone}
             onChange={(e) => update("incharge_phone", e.target.value)}
             disabled={busy}
-            placeholder="10-digit number"
+            placeholder={t("phonePlaceholder")}
           />
         </Field>
 
         <div className="col-span-full flex gap-3">
-          <Button type="submit" disabled={busy} className="max-w-[10rem]">
-            {busy ? "…" : t("save")}
+          <Button
+            type="submit"
+            loading={busy}
+            loadingText={t("save")}
+            className="max-w-[10rem]"
+          >
+            {t("save")}
           </Button>
           <button
             type="button"
@@ -194,6 +216,7 @@ export function WardEditForm({ wardId, initial }: WardEditFormProps) {
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [phoneError, setPhoneError] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [form, setForm] = useState({
     name_ta: initial.name_ta,
     name_en: initial.name_en,
@@ -207,15 +230,9 @@ export function WardEditForm({ wardId, initial }: WardEditFormProps) {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function save() {
     setPhoneError(null);
-
-    if (form.incharge_phone && !/^\d{10}$/.test(form.incharge_phone)) {
-      setPhoneError("Enter a valid 10-digit phone number");
-      return;
-    }
-
+    setConfirmOpen(false);
     setBusy(true);
     try {
       const result = await updateWard(wardId, {
@@ -227,14 +244,34 @@ export function WardEditForm({ wardId, initial }: WardEditFormProps) {
         active: form.active,
       });
       if (!result.ok) {
-        setPhoneError("Enter a valid 10-digit phone number");
+        setPhoneError(
+          result.error === "phoneInvalid" ? t("phoneInvalid") : t("saveError")
+        );
         return;
       }
       setEditing(false);
+      toast.success(t("wardSaved"));
       router.refresh();
     } finally {
       setBusy(false);
     }
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setPhoneError(null);
+
+    if (form.incharge_phone && !PHONE_PATTERN.test(form.incharge_phone)) {
+      setPhoneError(t("phoneInvalid"));
+      return;
+    }
+
+    if (initial.active && !form.active) {
+      setConfirmOpen(true);
+      return;
+    }
+
+    void save();
   }
 
   function openEdit() {
@@ -262,7 +299,11 @@ export function WardEditForm({ wardId, initial }: WardEditFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <>
+      <form
+        onSubmit={handleSubmit}
+        className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2"
+      >
       <Field label={t("nameTa")} htmlFor={`edit-ta-${wardId}`} required>
         <TextInput
           id={`edit-ta-${wardId}`}
@@ -313,7 +354,7 @@ export function WardEditForm({ wardId, initial }: WardEditFormProps) {
           value={form.incharge_phone}
           onChange={(e) => update("incharge_phone", e.target.value)}
           disabled={busy}
-          placeholder="10-digit number"
+          placeholder={t("phonePlaceholder")}
           aria-invalid={!!phoneError}
         />
       </Field>
@@ -336,17 +377,35 @@ export function WardEditForm({ wardId, initial }: WardEditFormProps) {
       </div>
 
       <div className="col-span-full flex gap-3">
-        <Button type="submit" disabled={busy} className="max-w-[8rem]">
-          {busy ? "…" : t("save")}
+        <Button
+          type="submit"
+          loading={busy}
+          loadingText={t("save")}
+          className="max-w-[8rem]"
+        >
+          {t("save")}
         </Button>
         <button
           type="button"
           onClick={() => setEditing(false)}
-          className="min-tap inline-flex items-center justify-center rounded-lg border border-zinc-300 px-5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100"
+          disabled={busy}
+          className="min-tap inline-flex items-center justify-center rounded-lg border border-zinc-300 px-5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100 disabled:opacity-50"
         >
           {t("cancel")}
         </button>
       </div>
-    </form>
+      </form>
+      <ConfirmDialog
+        open={confirmOpen}
+        title={t("confirmDeactivateTitle")}
+        description={t("confirmDeactivateDesc")}
+        confirmLabel={t("confirm")}
+        cancelLabel={t("cancel")}
+        tone="danger"
+        loading={busy}
+        onConfirm={() => void save()}
+        onCancel={() => setConfirmOpen(false)}
+      />
+    </>
   );
 }

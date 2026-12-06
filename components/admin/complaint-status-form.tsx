@@ -3,9 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { updateComplaintStatus } from "@/lib/admin-actions";
+import { actionErrorKey } from "@/lib/stability";
 import type { ComplaintStatus } from "@/lib/constants";
-import { Button } from "@/components/ui";
+import { Alert } from "@/components/alert";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { XIcon } from "@/components/icons";
+import { Button, Field, TextArea } from "@/components/ui";
 
 interface ComplaintStatusFormProps {
   complaintId: string;
@@ -23,18 +28,47 @@ export function ComplaintStatusForm({
 }: ComplaintStatusFormProps) {
   const t = useTranslations("admin.detail");
   const tErr = useTranslations("admin.errors");
+  const tStatus = useTranslations("status");
+  const tCommon = useTranslations("common");
   const router = useRouter();
 
-  const [busy, setBusy] = useState(false);
+  const [busyStatus, setBusyStatus] = useState<ComplaintStatus | "REJECTED" | null>(
+    null
+  );
   const [error, setError] = useState<string | null>(null);
   const [isRejecting, setIsRejecting] = useState(false);
   const [rejectionReason, setRejectionReason] = useState("");
+  const [rejectionError, setRejectionError] = useState<string | null>(null);
+  const [confirmClose, setConfirmClose] = useState(false);
 
+  const busy = busyStatus !== null;
   const canReject = OPEN_STATUSES.includes(currentStatus);
 
-  async function doTransition(newStatus: ComplaintStatus, extra?: { rejectionReason?: string }) {
+  function errorMessage(value: unknown) {
+    const key = actionErrorKey(value);
+    switch (key) {
+      case "proofRequired":
+        return tErr("proofRequired");
+      case "rejectionReasonTooShort":
+        return tErr("rejectionReasonTooShort");
+      case "invalidTransition":
+        return tErr("invalidTransition");
+      case "notFound":
+        return tErr("notFound");
+      case "unauthorized":
+        return tErr("unauthorized");
+      default:
+        return tCommon("error");
+    }
+  }
+
+  async function doTransition(
+    newStatus: ComplaintStatus,
+    extra?: { rejectionReason?: string }
+  ) {
+    if (busy) return;
     setError(null);
-    setBusy(true);
+    setBusyStatus(newStatus);
     try {
       const result = await updateComplaintStatus({
         complaintId,
@@ -42,45 +76,49 @@ export function ComplaintStatusForm({
         rejectionReason: extra?.rejectionReason,
       });
       if (!result.ok) {
-        const key = result.error as keyof typeof tErr;
-        setError(tErr(key as string) ?? result.error);
+        const message = errorMessage(result.error);
+        setError(message);
+        toast.error(message);
         return;
       }
       setIsRejecting(false);
       setRejectionReason("");
+      setRejectionError(null);
+      toast.success(t("statusChangedTo", { status: tStatus(newStatus) }));
       router.refresh();
-    } catch {
-      setError(tErr("unauthorized"));
+    } catch (err) {
+      const message = errorMessage(err);
+      setError(message);
+      toast.error(message);
     } finally {
-      setBusy(false);
+      setBusyStatus(null);
+      setConfirmClose(false);
     }
   }
 
   async function handleReject() {
     if (rejectionReason.trim().length < 20) {
-      setError(tErr("rejectionReasonTooShort"));
+      setRejectionError(tErr("rejectionReasonTooShort"));
       return;
     }
+    setRejectionError(null);
     await doTransition("REJECTED", { rejectionReason });
   }
 
   return (
-    <section aria-labelledby="actions-heading" className="card p-5 space-y-4">
+    <section aria-labelledby="actions-heading" className="card space-y-4 p-5">
       <h2 id="actions-heading" className="text-base font-semibold text-foreground">
         {t("actions")}
       </h2>
 
-      {error && (
-        <div role="alert" className="rounded-lg border border-danger/30 bg-danger/8 px-4 py-3 text-sm font-medium text-danger">
-          {error}
-        </div>
-      )}
+      {error && <Alert tone="danger">{error}</Alert>}
 
-      {/* Primary action based on status */}
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         {currentStatus === "NEW" && (
           <Button
             variant="primary"
+            loading={busyStatus === "ASSIGNED"}
+            loadingText={t("updating")}
             disabled={busy}
             onClick={() => doTransition("ASSIGNED")}
             className="sm:w-auto"
@@ -92,6 +130,8 @@ export function ComplaintStatusForm({
         {currentStatus === "ASSIGNED" && (
           <Button
             variant="primary"
+            loading={busyStatus === "IN_PROGRESS"}
+            loadingText={t("updating")}
             disabled={busy}
             onClick={() => doTransition("IN_PROGRESS")}
             className="sm:w-auto"
@@ -101,9 +141,11 @@ export function ComplaintStatusForm({
         )}
 
         {currentStatus === "IN_PROGRESS" && (
-          <div className="flex flex-col gap-2 w-full sm:w-auto">
+          <div className="flex w-full flex-col gap-2 sm:w-auto">
             <Button
               variant="primary"
+              loading={busyStatus === "RESOLVED"}
+              loadingText={t("updating")}
               disabled={busy || !hasProofPhoto}
               onClick={() => doTransition("RESOLVED")}
               aria-describedby={!hasProofPhoto ? "proof-required-hint" : undefined}
@@ -112,9 +154,9 @@ export function ComplaintStatusForm({
               {t("markResolved")}
             </Button>
             {!hasProofPhoto && (
-              <p id="proof-required-hint" className="text-sm text-danger font-medium">
-                ⚠ {t("proofRequired")}
-              </p>
+              <Alert tone="warning">
+                <span id="proof-required-hint">{t("proofRequired")}</span>
+              </Alert>
             )}
           </div>
         )}
@@ -123,14 +165,13 @@ export function ComplaintStatusForm({
           <Button
             variant="secondary"
             disabled={busy}
-            onClick={() => doTransition("CLOSED")}
+            onClick={() => setConfirmClose(true)}
             className="sm:w-auto"
           >
             {t("close")}
           </Button>
         )}
 
-        {/* Reject button (open statuses only) */}
         {canReject && !isRejecting && (
           <Button
             variant="danger"
@@ -143,37 +184,38 @@ export function ComplaintStatusForm({
         )}
       </div>
 
-      {/* Inline rejection form */}
       {isRejecting && (
-        <div className="rounded-lg border border-danger/25 bg-danger/5 p-4 space-y-3">
-          <label
+        <div className="space-y-3 rounded-lg border border-danger/25 bg-danger/5 p-4">
+          <Field
+            label={t("rejectionReason")}
             htmlFor="rejection-reason"
-            className="block text-sm font-semibold text-foreground"
+            required
+            error={rejectionError ?? undefined}
+            hint={`${rejectionReason.trim().length}/20`}
           >
-            {t("rejectionReason")}
-            <span className="ml-0.5 text-danger" aria-hidden="true">*</span>
-          </label>
-          <textarea
-            id="rejection-reason"
-            className="field-input min-h-24 resize-y"
-            placeholder={t("rejectionReasonPlaceholder")}
-            value={rejectionReason}
-            onChange={(e) => setRejectionReason(e.target.value)}
-            minLength={20}
-            aria-invalid={rejectionReason.trim().length > 0 && rejectionReason.trim().length < 20}
-            disabled={busy}
-          />
-          <p className="text-xs text-zinc-500">
-            {rejectionReason.trim().length}/20 {rejectionReason.trim().length < 20 ? "(min 20)" : "✓"}
-          </p>
-          <div className="flex gap-2">
+            <TextArea
+              id="rejection-reason"
+              placeholder={t("rejectionReasonPlaceholder")}
+              value={rejectionReason}
+              onChange={(e) => {
+                setRejectionReason(e.target.value);
+                if (rejectionError) setRejectionError(null);
+              }}
+              minLength={20}
+              aria-invalid={!!rejectionError}
+              disabled={busy}
+            />
+          </Field>
+          <div className="flex flex-wrap gap-2">
             <Button
               variant="danger"
+              loading={busyStatus === "REJECTED"}
+              loadingText={t("updating")}
               disabled={busy || rejectionReason.trim().length < 20}
               onClick={handleReject}
               className="sm:w-auto"
             >
-              {busy ? t("updating") : t("reject")}
+              {t("reject")}
             </Button>
             <Button
               variant="ghost"
@@ -181,16 +223,28 @@ export function ComplaintStatusForm({
               onClick={() => {
                 setIsRejecting(false);
                 setRejectionReason("");
+                setRejectionError(null);
                 setError(null);
               }}
-              className="sm:w-auto text-foreground"
+              className="text-foreground sm:w-auto"
             >
-              {/* Cancel */}
-              ✕
+              <XIcon size={16} />
+              {t("cancel")}
             </Button>
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={confirmClose}
+        title={t("confirmCloseTitle")}
+        description={t("confirmCloseDesc")}
+        confirmLabel={t("confirmCloseBtn")}
+        cancelLabel={t("cancel")}
+        loading={busyStatus === "CLOSED"}
+        onConfirm={() => doTransition("CLOSED")}
+        onCancel={() => setConfirmClose(false)}
+      />
     </section>
   );
 }

@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { reopenComplaint } from "@/lib/superadmin-actions";
-import { Button } from "@/components/ui";
+import { Alert } from "@/components/alert";
+import { Button, Field, TextInput } from "@/components/ui";
 
 export function ReopenComplaintButton({
   complaintId,
@@ -22,53 +24,56 @@ export function ReopenComplaintButton({
 
   async function handleReopen(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
+
     setError(null);
     setBusy(true);
     try {
       const res = await reopenComplaint(complaintId, note);
       if (!res.ok) {
-        setError(tCommon("error"));
+        const message = tCommon("error");
+        setError(message);
+        toast.error(message);
         return;
       }
       setNote("");
+      toast.success(t("reopenedToast"));
       router.refresh();
     } catch {
-      setError(tCommon("error"));
+      const message = tCommon("error");
+      setError(message);
+      toast.error(message);
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <section aria-labelledby="sa-actions-heading" className="card p-5 space-y-4">
+    <section aria-labelledby="sa-actions-heading" className="card space-y-4 p-5">
       <h2 id="sa-actions-heading" className="text-base font-semibold text-foreground">
         {t("actions")}
       </h2>
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-danger/30 bg-danger/8 px-4 py-3 text-sm font-medium text-danger"
-        >
-          {error}
-        </div>
-      )}
+      {error && <Alert tone="danger">{error}</Alert>}
 
       <form onSubmit={handleReopen} className="space-y-3">
-        <label htmlFor="reopen-note" className="block text-xs font-medium text-zinc-500">
-          {t("noteLabel")}
-        </label>
-        <input
-          id="reopen-note"
-          type="text"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          placeholder={t("notePlaceholder")}
-          disabled={busy}
-          className="field-input"
-        />
-        <Button type="submit" disabled={busy}>
-          {busy ? t("updating") : tp("reopened")}
+        <Field label={t("noteLabel")} htmlFor="reopen-note">
+          <TextInput
+            id="reopen-note"
+            type="text"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder={t("notePlaceholder")}
+            disabled={busy}
+          />
+        </Field>
+        <Button
+          type="submit"
+          loading={busy}
+          loadingText={t("updating")}
+          className="sm:w-auto"
+        >
+          {tp("reopened")}
         </Button>
       </form>
     </section>

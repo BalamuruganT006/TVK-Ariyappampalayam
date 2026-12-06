@@ -6,6 +6,7 @@ import {
   getZoneWardStats,
 } from "@/lib/zonal-actions";
 import { ComplaintRealtime } from "@/components/complaint-realtime";
+import { ErrorState } from "@/components/error-state";
 import {
   ComplaintPipeline,
   StatusDonut,
@@ -63,15 +64,12 @@ export default async function ZonalDashboardPage({
     const isNoZone =
       !statsResult.ok && statsResult.error === "noZone";
     return (
-      <div className="mx-auto max-w-lg py-16 text-center">
+      <div className="mx-auto max-w-lg space-y-4 py-16">
         <ComplaintRealtime />
-        <p className="text-4xl mb-4" aria-hidden="true">🏛️</p>
-        <h1 className="text-xl font-bold text-foreground mb-2">{t("title")}</h1>
-        <p className="text-sm text-zinc-500">
-          {isNoZone
-            ? "No zone is assigned to your account. Contact a super admin."
-            : "Unable to load dashboard stats. Please try again."}
-        </p>
+        <h1 className="text-center text-xl font-bold text-foreground">
+          {t("title")}
+        </h1>
+        <ErrorState title={isNoZone ? t("noZone") : t("loadError")} />
       </div>
     );
   }
@@ -166,7 +164,7 @@ export default async function ZonalDashboardPage({
                     colSpan={5}
                     className="px-4 py-8 text-center text-zinc-400"
                   >
-                    No ward data available.
+                    {t("noWardData")}
                   </td>
                 </tr>
               ) : (

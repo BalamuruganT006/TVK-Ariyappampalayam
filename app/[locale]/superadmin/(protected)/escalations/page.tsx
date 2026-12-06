@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getEscalationQueue } from "@/lib/superadmin-actions";
 import { ComplaintRealtime } from "@/components/complaint-realtime";
+import { EmptyState } from "@/components/empty-state";
+import { ErrorState } from "@/components/error-state";
 import { ComplaintPipeline } from "@/components/admin/complaint-visuals";
 
 export const dynamic = "force-dynamic";
@@ -70,11 +72,10 @@ export default async function EscalationsPage({
         totalLabel={tp("escalated")}
       />
 
-      {sorted.length === 0 ? (
-        <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
-          <span className="text-4xl">✅</span>
-          <p className="font-semibold text-success">{t("noEscalations")}</p>
-        </div>
+      {!result.ok ? (
+        <ErrorState title={t("loadError")} />
+      ) : sorted.length === 0 ? (
+        <EmptyState title={t("noEscalations")} />
       ) : (
         <ul className="space-y-4">
           {sorted.map((item) => {

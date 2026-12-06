@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { toast } from "sonner";
 import { adminSignIn } from "@/lib/admin-actions";
 import { hasSupabase } from "@/lib/config";
 import { createClient } from "@/lib/supabase/client";
+import { Alert } from "@/components/alert";
 import { Button, Field, TextInput } from "@/components/ui";
 
 interface AdminLoginFormProps {
@@ -15,6 +17,8 @@ interface AdminLoginFormProps {
   namespace?: string;
   showSuperAdminLink?: boolean;
 }
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function AdminLoginForm({
   locale,
@@ -30,17 +34,36 @@ export function AdminLoginForm({
   const [error, setError] = useState<string | null>(
     unauthorizedError ? t("unauthorizedError") : null
   );
+  const [fieldErrors, setFieldErrors] = useState<{
+    email?: string;
+    password?: string;
+  }>({});
   const [busy, setBusy] = useState(false);
+
+  function validate() {
+    const next: { email?: string; password?: string } = {};
+    if (!EMAIL_PATTERN.test(email.trim())) {
+      next.email = t("emailInvalid");
+    }
+    if (password.length < 6) {
+      next.password = t("passwordShort");
+    }
+    setFieldErrors(next);
+    return Object.keys(next).length === 0;
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setBusy(true);
+    if (!validate()) return;
 
+    setBusy(true);
     try {
-      const result = await adminSignIn(email, password);
+      const result = await adminSignIn(email.trim(), password);
       if (!result.ok) {
-        setError(t("error"));
+        const message = t("error");
+        setError(message);
+        toast.error(message);
         return;
       }
       if (hasSupabase()) {
@@ -49,7 +72,9 @@ export function AdminLoginForm({
       router.push(`/${locale}${result.data.homePath}`);
       router.refresh();
     } catch {
-      setError(t("error"));
+      const message = t("error");
+      setError(message);
+      toast.error(message);
     } finally {
       setBusy(false);
     }
@@ -57,28 +82,29 @@ export function AdminLoginForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-danger/30 bg-danger/8 px-4 py-3 text-sm font-medium text-danger"
-        >
-          {error}
-        </div>
-      )}
+      {error && <Alert tone="danger">{error}</Alert>}
 
       <Field
         label={t("emailLabel")}
         htmlFor="email"
         required
+        error={fieldErrors.email}
       >
         <TextInput
           id="email"
           type="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if (fieldErrors.email) {
+              setFieldErrors((prev) => ({ ...prev, email: undefined }));
+            }
+          }}
           autoComplete="email"
+          inputMode="email"
+          autoFocus
           required
-          aria-invalid={!!error}
+          aria-invalid={!!fieldErrors.email}
           disabled={busy}
           placeholder="admin@example.com"
         />
@@ -88,22 +114,33 @@ export function AdminLoginForm({
         label={t("passwordLabel")}
         htmlFor="password"
         required
+        error={fieldErrors.password}
       >
         <TextInput
           id="password"
           type="password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            if (fieldErrors.password) {
+              setFieldErrors((prev) => ({ ...prev, password: undefined }));
+            }
+          }}
           autoComplete="current-password"
           required
-          aria-invalid={!!error}
+          aria-invalid={!!fieldErrors.password}
           disabled={busy}
           placeholder="••••••••"
         />
       </Field>
 
-      <Button type="submit" disabled={busy} className="mt-2">
-        {busy ? t("loggingIn") : t("submitBtn")}
+      <Button
+        type="submit"
+        loading={busy}
+        loadingText={t("loggingIn")}
+        className="mt-2"
+      >
+        {t("submitBtn")}
       </Button>
 
       {showSuperAdminLink && (

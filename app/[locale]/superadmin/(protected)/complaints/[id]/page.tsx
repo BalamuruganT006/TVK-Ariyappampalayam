@@ -9,6 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getSignedPhotoUrl } from "@/lib/storage";
 import { statusBadge } from "@/components/ui";
 import { ComplaintRealtime } from "@/components/complaint-realtime";
+import { ErrorState } from "@/components/error-state";
 import { ReopenComplaintButton } from "@/components/admin/reopen-complaint-button";
 import {
   LifecycleStepper,
@@ -60,9 +61,9 @@ export default async function SuperAdminComplaintDetailPage({
   if (!result.ok) {
     if (result.error === "notFound") notFound();
     return (
-      <div className="card p-8 text-center">
+      <div className="space-y-6">
         <ComplaintRealtime />
-        <p className="text-sm text-zinc-500">{result.error}</p>
+        <ErrorState title={t("loadError")} />
       </div>
     );
   }
@@ -134,13 +135,13 @@ export default async function SuperAdminComplaintDetailPage({
 
         <dl className="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
           <div>
-            <dt className="text-xs font-medium text-zinc-500">Filed</dt>
+            <dt className="text-xs font-medium text-zinc-500">{t("filed")}</dt>
             <dd className="mt-0.5 font-medium text-foreground">
               {formatDate(complaint.created_at, locale)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium text-zinc-500">Due</dt>
+            <dt className="text-xs font-medium text-zinc-500">{t("due")}</dt>
             <dd
               className={`mt-0.5 font-medium ${
                 isOverdue ? "text-danger" : "text-foreground"
@@ -151,7 +152,7 @@ export default async function SuperAdminComplaintDetailPage({
           </div>
           {complaint.resolved_at && (
             <div>
-              <dt className="text-xs font-medium text-zinc-500">Resolved</dt>
+              <dt className="text-xs font-medium text-zinc-500">{t("resolved")}</dt>
               <dd className="mt-0.5 font-medium text-success">
                 {formatDate(complaint.resolved_at, locale)}
               </dd>
@@ -276,7 +277,7 @@ export default async function SuperAdminComplaintDetailPage({
               {t("timeline")}
             </h2>
             {complaint.updates.length === 0 ? (
-              <p className="text-sm text-zinc-500">No activity yet.</p>
+              <p className="text-sm text-zinc-500">{t("noActivity")}</p>
             ) : (
               <ol className="relative space-y-4 border-l-2 border-zinc-100 pl-5">
                 {complaint.updates.map((update) => (

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import { exportComplaintsCsv } from "@/lib/superadmin-actions";
 import { Button, Field, Select } from "@/components/ui";
 
@@ -40,8 +41,13 @@ export function ReportsForm({ wards, locale }: ReportsFormProps) {
   async function handleExport(e: React.FormEvent) {
     e.preventDefault();
     setNoData(false);
-    setBusy(true);
 
+    if (fromDate && toDate && fromDate > toDate) {
+      toast.error(t("invalidRange"));
+      return;
+    }
+
+    setBusy(true);
     try {
       type StatusType = "NEW" | "ASSIGNED" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "REJECTED";
       const filters: {
@@ -59,7 +65,10 @@ export function ReportsForm({ wards, locale }: ReportsFormProps) {
         Object.keys(filters).length ? filters : undefined
       );
 
-      if (!result.ok || !result.data) return;
+      if (!result.ok || !result.data) {
+        toast.error(t("exportError"));
+        return;
+      }
 
       const csv = result.data;
 
@@ -80,6 +89,9 @@ export function ReportsForm({ wards, locale }: ReportsFormProps) {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+      toast.success(t("exported"));
+    } catch {
+      toast.error(t("exportError"));
     } finally {
       setBusy(false);
     }
@@ -149,8 +161,13 @@ export function ReportsForm({ wards, locale }: ReportsFormProps) {
         </div>
       )}
 
-      <Button type="submit" disabled={busy} className="max-w-[12rem]">
-        {busy ? t("exporting") : t("exportBtn")}
+      <Button
+        type="submit"
+        loading={busy}
+        loadingText={t("exporting")}
+        className="max-w-[12rem]"
+      >
+        {t("exportBtn")}
       </Button>
     </form>
   );
