@@ -17,6 +17,13 @@ export function SiteHeader({ locale }: { locale: string }) {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
+  const isPortal =
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/zonal") ||
+    pathname.startsWith("/superadmin");
+
+  if (isPortal) return null;
+
   const otherLocale = locale === "ta" ? "en" : "ta";
   const targetName = tCommon(`languageNames.${otherLocale}`);
 
@@ -27,14 +34,14 @@ export function SiteHeader({ locale }: { locale: string }) {
           href="/"
           className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[var(--radius-control)] sm:flex-none"
         >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-sm font-extrabold tracking-tight text-primary-dark shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_6px_rgba(0,0,0,0.25)]">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--radius-control)] bg-accent text-sm font-extrabold tracking-tight text-primary-dark shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_6px_rgba(0,0,0,0.25)]">
             TVK
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[15px] font-bold leading-tight sm:text-base">
+            <span className="block truncate text-base font-bold leading-tight">
               {t("tagline")}
             </span>
-            <span className="block truncate text-[11px] font-medium tracking-wide text-background/70 sm:text-xs">
+            <span className="block truncate text-xs font-medium tracking-wide text-background/80">
               {t("brand")}
             </span>
           </span>
@@ -67,7 +74,7 @@ export function SiteHeader({ locale }: { locale: string }) {
             aria-label={tCommon("switchLanguage", { language: targetName })}
             className="min-tap flex items-center gap-1.5 rounded-[var(--radius-control)] border border-background/25 px-2.5 text-xs font-semibold text-background transition-colors duration-[var(--dur)] hover:border-background/50 hover:bg-primary-dark/40 sm:px-3 sm:text-sm"
           >
-            <span aria-hidden="true" className="text-accent">
+            <span aria-hidden="true" className="text-accent-bright">
               அ
             </span>
             {targetName}
@@ -91,7 +98,7 @@ export function SiteHeader({ locale }: { locale: string }) {
             key={item.href}
             href={item.href}
             aria-current={isActive(item.href) ? "page" : undefined}
-            className={`min-tap flex flex-1 items-center justify-center whitespace-nowrap px-2 text-[13px] font-semibold transition-colors duration-[var(--dur)] ${
+            className={`min-tap flex flex-1 items-center justify-center whitespace-nowrap px-2 text-sm font-semibold transition-colors duration-[var(--dur)] ${
               isActive(item.href)
                 ? "border-b-2 border-accent text-background"
                 : "border-b-2 border-transparent text-background/80"

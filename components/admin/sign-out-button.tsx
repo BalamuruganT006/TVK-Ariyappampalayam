@@ -47,7 +47,7 @@ export function SignOutButton({ locale, role, label }: SignOutButtonProps) {
       onClick={handleSignOut}
       disabled={busy}
       aria-busy={busy}
-      className="min-tap inline-flex items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold text-white/80 transition-colors hover:bg-white/10 disabled:opacity-60"
+      className="min-tap inline-flex items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 text-sm font-semibold text-white/80 transition-colors hover:bg-white/10 disabled:opacity-60"
     >
       {busy && <Spinner className="h-4 w-4" />}
       {label}

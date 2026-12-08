@@ -98,7 +98,7 @@ export function ReportsForm({ wards, locale }: ReportsFormProps) {
   }
 
   return (
-    <form onSubmit={handleExport} className="card p-6 space-y-6">
+    <form onSubmit={handleExport} className="card-flat p-6 space-y-6">
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <Field label={t("fromDate")} htmlFor="report-from">
           <input
@@ -156,7 +156,7 @@ export function ReportsForm({ wards, locale }: ReportsFormProps) {
       </div>
 
       {noData && (
-        <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-600">
+        <div className="rounded-[var(--radius-control)] border border-line bg-bg px-4 py-3 text-sm text-ink-2">
           {t("noData")}
         </div>
       )}

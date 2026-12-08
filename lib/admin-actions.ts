@@ -29,6 +29,11 @@ export interface AdminUser {
   active: boolean;
 }
 
+export interface CategoryCount {
+  category: string;
+  count: number;
+}
+
 export interface DashboardStats {
   total: number;
   newCount: number;
@@ -39,6 +44,7 @@ export interface DashboardStats {
   rejectedCount: number;
   overdueCount: number;
   resolvedToday: number;
+  byCategory: CategoryCount[];
 }
 
 export interface ComplaintListItem {
@@ -109,6 +115,7 @@ export { wardHome };
 
 function summarize(complaints: Array<{
   status: string;
+  category?: string | null;
   due_at: string;
   resolved_at: string | null;
 }>): DashboardStats {
@@ -126,7 +133,9 @@ function summarize(complaints: Array<{
     rejectedCount: 0,
     overdueCount: 0,
     resolvedToday: 0,
+    byCategory: [],
   };
+  const categoryCounts = new Map<string, number>();
 
   for (const row of complaints) {
     switch (row.status) {
@@ -158,7 +167,14 @@ function summarize(complaints: Array<{
     ) {
       stats.resolvedToday++;
     }
+    if (row.category) {
+      categoryCounts.set(row.category, (categoryCounts.get(row.category) ?? 0) + 1);
+    }
   }
+
+  stats.byCategory = [...categoryCounts.entries()]
+    .map(([category, count]) => ({ category, count }))
+    .sort((a, b) => b.count - a.count);
 
   return stats;
 }
@@ -175,7 +191,7 @@ export async function getWardDashboardStats(): Promise<
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("complaints")
-    .select("status, due_at, resolved_at")
+    .select("status, category, due_at, resolved_at")
     .eq("ward_id", session.ward_id)
     .is("archived_at", null)
     .eq("is_spam", false);

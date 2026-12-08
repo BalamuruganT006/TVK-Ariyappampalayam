@@ -34,14 +34,14 @@ export default async function SuperAdminLoginPage({
   ]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bg px-4 py-12">
+    <div className="flex min-h-dvh items-center justify-center bg-bg px-4 py-12">
       <ComplaintRealtime scope="wards" />
       <div className="w-full max-w-md">
         {/* Card */}
-        <div className="card overflow-hidden">
+        <div className="card-flat overflow-hidden">
           {/* Crimson header */}
           <div className="hero-band px-6 py-8 text-center">
-            <div className="inline-flex h-12 w-16 items-center justify-center rounded-lg bg-primary-dark font-bold tracking-widest text-accent text-lg mb-3">
+            <div className="mb-3 inline-flex h-12 w-16 items-center justify-center rounded-[var(--radius-control)] bg-primary-dark text-lg font-bold tracking-widest text-accent">
               TVK
             </div>
             <h1 className="text-xl font-bold text-white">{t("title")}</h1>
@@ -56,7 +56,7 @@ export default async function SuperAdminLoginPage({
           </div>
         </div>
 
-        <p className="mt-6 text-center text-xs text-zinc-500">
+        <p className="mt-6 text-center text-sm text-ink-2">
           {t("accessNote")}
         </p>
 
@@ -68,29 +68,29 @@ export default async function SuperAdminLoginPage({
           >
             {wardTranslations("title")}
           </h2>
-          <p className="mt-1 text-sm text-zinc-600">
+          <p className="mt-1 text-sm text-ink-2">
             {wardTranslations("subtitle")}
           </p>
           <ul className="mt-4 space-y-3">
             {wards.map((ward) => (
               <li
                 key={ward.id}
-                className="card flex items-center justify-between gap-3 p-4"
+                className="card-flat flex items-center justify-between gap-3 p-4"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary/10 font-bold text-primary">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--radius-control)] bg-primary/10 font-bold text-primary">
                     {ward.ward_number}
                   </span>
                   <div className="min-w-0">
                     <p className="font-bold text-foreground">{ward.name}</p>
-                    <p className="text-sm text-zinc-600">
+                    <p className="text-sm text-ink-2">
                       {ward.incharge_name || wardTranslations("none")}
                     </p>
                   </div>
                 </div>
                 {ward.incharge_phone && (
                   <a
-                    className="min-tap inline-flex shrink-0 items-center justify-center rounded-lg bg-primary px-3 text-sm font-semibold text-background hover:bg-primary-dark"
+                    className="min-tap inline-flex shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-primary px-3 text-sm font-semibold text-background hover:bg-primary-dark"
                     href={`tel:+91${ward.incharge_phone}`}
                   >
                     {wardTranslations("call")}
@@ -99,7 +99,7 @@ export default async function SuperAdminLoginPage({
               </li>
             ))}
             {wards.length === 0 && (
-              <li className="card p-4 text-sm text-zinc-600">
+              <li className="card-flat p-4 text-sm text-ink-2">
                 {wardTranslations("none")}
               </li>
             )}

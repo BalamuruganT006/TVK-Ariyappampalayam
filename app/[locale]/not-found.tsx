@@ -10,10 +10,10 @@ export default async function NotFoundPage() {
       <h1 className="mt-4 text-2xl font-bold text-foreground">
         {t("notFound")}
       </h1>
-      <p className="mt-2 text-zinc-600">{t("notFoundDesc")}</p>
+      <p className="mt-2 text-ink-2">{t("notFoundDesc")}</p>
       <Link
         href="/"
-        className="mt-8 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-primary px-6 font-semibold text-background transition-colors hover:bg-primary-dark"
+        className="mt-8 inline-flex min-h-12 items-center justify-center rounded-[var(--radius-control)] bg-primary px-6 font-semibold text-background transition-colors hover:bg-primary-dark"
       >
         {t("backHome")}
       </Link>

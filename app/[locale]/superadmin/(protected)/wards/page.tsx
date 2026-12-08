@@ -52,32 +52,33 @@ export default async function WardsPage({
         ]}
       />
 
-      <div className="card overflow-x-auto">
+      <div className="card-flat overflow-hidden">
+        <div className="overflow-x-auto">
         <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="border-b border-zinc-200 bg-zinc-50 text-left">
-              <th className="px-4 py-3 font-semibold text-zinc-600">
+            <tr className="border-b border-line bg-bg text-left">
+              <th className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.08em] text-ink-3">
                 {t("wardNumber")}
               </th>
-              <th className="px-4 py-3 font-semibold text-zinc-600">
+              <th className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.08em] text-ink-3">
                 {t("nameTa")}
               </th>
-              <th className="px-4 py-3 font-semibold text-zinc-600">
+              <th className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.08em] text-ink-3">
                 {t("nameEn")}
               </th>
-              <th className="px-4 py-3 font-semibold text-zinc-600">
+              <th className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.08em] text-ink-3">
                 {t("district")}
               </th>
-              <th className="px-4 py-3 font-semibold text-zinc-600">
+              <th className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.08em] text-ink-3">
                 {t("incharge")}
               </th>
-              <th className="px-4 py-3 font-semibold text-zinc-600">
+              <th className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.08em] text-ink-3">
                 {t("phone")}
               </th>
-              <th className="px-4 py-3 font-semibold text-zinc-600">
+              <th className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.08em] text-ink-3">
                 {t("active")}
               </th>
-              <th className="px-4 py-3 font-semibold text-zinc-600">
+              <th className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.08em] text-ink-3">
                 {t("edit")}
               </th>
             </tr>
@@ -87,7 +88,7 @@ export default async function WardsPage({
               <tr>
                 <td
                   colSpan={8}
-                  className="px-4 py-10 text-center text-zinc-400"
+                  className="px-4 py-10 text-center text-ink-3"
                 >
                   {t("noWards")}
                 </td>
@@ -96,29 +97,29 @@ export default async function WardsPage({
               wards.map((ward) => (
                 <tr
                   key={ward.id}
-                  className="border-b border-zinc-100 hover:bg-zinc-50 transition-colors align-top"
+                  className="border-b border-line last:border-0 hover:bg-primary-soft/30 transition-colors align-top"
                 >
                   <td className="px-4 py-3 font-bold text-primary">
                     {ward.ward_number}
                   </td>
                   <td className="px-4 py-3">{ward.name_ta}</td>
                   <td className="px-4 py-3">{ward.name_en}</td>
-                  <td className="px-4 py-3 text-zinc-600">{ward.district}</td>
-                  <td className="px-4 py-3 text-zinc-600">
+                  <td className="px-4 py-3 text-ink-2">{ward.district}</td>
+                  <td className="px-4 py-3 text-ink-2">
                     {ward.incharge_name ?? (
-                      <span className="italic text-zinc-400">—</span>
+                      <span className="italic text-ink-3">—</span>
                     )}
                   </td>
                   <td className="px-4 py-3">
                     {ward.incharge_phone ? (
                       <a
                         href={`tel:${ward.incharge_phone}`}
-                        className="font-medium text-primary hover:underline"
+                        className="inline-flex min-h-11 items-center font-medium text-primary hover:underline"
                       >
                         {ward.incharge_phone}
                       </a>
                     ) : (
-                      <span className="italic text-zinc-400">—</span>
+                      <span className="italic text-ink-3">—</span>
                     )}
                   </td>
                   <td className="px-4 py-3">
@@ -126,7 +127,7 @@ export default async function WardsPage({
                       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                         ward.active
                           ? "bg-success/10 text-success"
-                          : "bg-zinc-100 text-zinc-500"
+                          : "bg-bg text-ink-3"
                       }`}
                     >
                       {ward.active ? t("yes") : t("no")}
@@ -151,6 +152,7 @@ export default async function WardsPage({
             )}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

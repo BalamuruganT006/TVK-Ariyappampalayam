@@ -12,7 +12,7 @@
 
 # testing
 /coverage
-
+/.agents/
 # next.js
 /.next/
 /out/
@@ -34,6 +34,8 @@ dev*.log
 # local artifacts
 /screenshots/
 /hero.png
+/skills-lock.json
+/components/loader-three-demo.tsx
 
 # env files (can opt-in for committing if needed)
 .env*

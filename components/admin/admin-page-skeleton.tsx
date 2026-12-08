@@ -12,7 +12,7 @@ export function AdminPageSkeleton({ label }: { label: string }) {
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="card flex items-start gap-4 p-5">
+          <div key={index} className="card-flat flex items-start gap-4 p-5">
             <Skeleton className="h-12 w-12 shrink-0 rounded-xl" />
             <div className="min-w-0 flex-1 space-y-2">
               <Skeleton className="h-3.5 w-24" />
@@ -27,7 +27,7 @@ export function AdminPageSkeleton({ label }: { label: string }) {
         <SkeletonCard />
       </div>
 
-      <div className="card space-y-3 p-5">
+      <div className="card-flat space-y-3 p-5">
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-10 w-full" />
         <Skeleton className="h-10 w-full" />

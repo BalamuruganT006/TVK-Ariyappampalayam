@@ -29,15 +29,15 @@ export function ComplaintPipeline({
 }) {
   const max = Math.max(1, ...stages.map((stage) => stage.count));
   return (
-    <section className="card p-5">
+    <section className="card-flat p-5">
       <header className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-foreground">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-xs text-zinc-500">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 text-xs text-ink-2">{subtitle}</p>}
         </div>
         <div className="shrink-0 text-right">
           <p className="text-2xl font-bold tabular-nums text-foreground">{total}</p>
-          <p className="text-[0.65rem] uppercase tracking-wide text-zinc-400">
+          <p className="text-xs uppercase tracking-wide text-ink-3">
             {totalLabel}
           </p>
         </div>
@@ -49,8 +49,8 @@ export function ComplaintPipeline({
           return (
             <li key={stage.key}>
               <div className="flex items-center justify-between gap-3 text-sm">
-                <span className="flex items-center gap-2 font-medium text-zinc-600">
-                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-zinc-100 text-[0.65rem] font-bold text-zinc-500">
+                <span className="flex items-center gap-2 font-medium text-ink-2">
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-bg text-xs font-bold text-ink-2">
                     {i + 1}
                   </span>
                   {stage.label}
@@ -59,12 +59,12 @@ export function ComplaintPipeline({
                   <span className="text-base font-bold text-foreground">
                     {stage.count}
                   </span>
-                  <span className="w-9 text-right text-xs text-zinc-400">
+                  <span className="w-9 text-right text-xs text-ink-3">
                     {pct}%
                   </span>
                 </span>
               </div>
-              <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-zinc-100">
+              <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-bg">
                 <div
                   className="h-full rounded-full transition-[width]"
                   style={{ width: `${width}%`, backgroundColor: stage.color }}
@@ -110,7 +110,7 @@ export function StatusDonut({
       : "conic-gradient(#e4e4e7 0% 100%)";
 
   return (
-    <section className="card p-5">
+    <section className="card-flat p-5">
       <h2 className="text-base font-semibold text-foreground">{title}</h2>
       <div className="mt-4 flex flex-wrap items-center gap-6">
         <div
@@ -123,7 +123,7 @@ export function StatusDonut({
             <span className="text-2xl font-bold tabular-nums text-foreground">
               {total}
             </span>
-            <span className="text-[0.6rem] uppercase tracking-wide text-zinc-400">
+            <span className="text-xs uppercase tracking-wide text-ink-3">
               {totalLabel}
             </span>
           </div>
@@ -138,11 +138,11 @@ export function StatusDonut({
                   className="h-2.5 w-2.5 shrink-0 rounded-full"
                   style={{ backgroundColor: segment.color }}
                 />
-                <span className="truncate text-zinc-600">{segment.label}</span>
-                <span className="ml-auto shrink-0 tabular-nums text-zinc-500">
+                <span className="min-w-0 text-ink-2">{segment.label}</span>
+                <span className="ml-auto shrink-0 tabular-nums text-ink-3">
                   {segment.value}
                 </span>
-                <span className="w-8 shrink-0 text-right text-xs tabular-nums text-zinc-400">
+                <span className="w-8 shrink-0 text-right text-xs tabular-nums text-ink-3">
                   {pct}%
                 </span>
               </li>
@@ -176,10 +176,10 @@ export function LifecycleStepper({
     : Math.round(((Math.max(0, activeIndex) + 1) / FLOW.length) * 100);
 
   return (
-    <section className="card p-5">
+    <section className="card-flat p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-foreground">{title}</h2>
-        <span className="text-xs font-medium text-zinc-500">{currentLabel}</span>
+        <span className="text-xs font-medium text-ink-3">{currentLabel}</span>
       </div>
 
       <ol className="mt-4 grid grid-cols-5 gap-1">
@@ -192,14 +192,14 @@ export function LifecycleStepper({
                 className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
                   reached
                     ? "bg-primary text-white"
-                    : "bg-zinc-100 text-zinc-400"
+                    : "bg-bg text-ink-3"
                 } ${current ? "ring-4 ring-primary/15" : ""}`}
               >
                 {reached && !current ? "✓" : i + 1}
               </div>
               <span
-                className={`mt-1.5 text-[0.7rem] font-medium leading-tight ${
-                  reached ? "text-foreground" : "text-zinc-400"
+                className={`mt-1.5 text-xs font-medium leading-tight ${
+                  reached ? "text-foreground" : "text-ink-3"
                 }`}
               >
                 {labels[step]}
@@ -209,7 +209,7 @@ export function LifecycleStepper({
         })}
       </ol>
 
-      <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-zinc-100">
+      <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-bg">
         <div
           className={`h-full rounded-full ${rejected ? "bg-danger" : "bg-primary"}`}
           style={{ width: `${progressPct}%` }}
@@ -217,7 +217,7 @@ export function LifecycleStepper({
       </div>
 
       {rejected && (
-        <p className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-danger/10 px-3 py-1.5 text-xs font-semibold text-danger">
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-[var(--radius-control)] bg-danger/10 px-3 py-1.5 text-xs font-semibold text-danger">
           {rejectedLabel}
         </p>
       )}
@@ -262,18 +262,18 @@ export function SlaProgress({
   return (
     <div className="mt-4">
       <div className="flex items-center justify-between text-xs">
-        <span className="font-medium text-zinc-500">
+        <span className="font-medium text-ink-3">
           {labels.used} · {pct}%
         </span>
         <span
           className={`font-semibold ${
-            breached ? "text-danger" : finished ? "text-success" : "text-zinc-600"
+            breached ? "text-danger" : finished ? "text-success" : "text-ink-2"
           }`}
         >
           {statusText}
         </span>
       </div>
-      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-zinc-100">
+      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-line">
         <div
           className={`h-full rounded-full ${barColor}`}
           style={{ width: `${Math.min(100, pct)}%` }}
@@ -293,22 +293,22 @@ export function ProcessStrip({
   steps: Array<{ key: string; label: string }>;
 }) {
   return (
-    <section className="card p-5">
+    <section className="card-flat p-5">
       <div>
         <h2 className="text-base font-semibold text-foreground">{title}</h2>
-        {subtitle && <p className="mt-0.5 text-xs text-zinc-500">{subtitle}</p>}
+        {subtitle && <p className="mt-0.5 text-xs text-ink-2">{subtitle}</p>}
       </div>
       <ol className="mt-4 flex flex-wrap items-center gap-2">
         {steps.map((step, i) => (
           <li key={step.key} className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-semibold text-zinc-600">
-              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-[0.6rem] font-bold text-primary">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-ink-2">
+              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
                 {i + 1}
               </span>
               {step.label}
             </span>
             {i < steps.length - 1 && (
-              <span aria-hidden="true" className="text-zinc-300">
+              <span aria-hidden="true" className="text-ink-3">
                 →
               </span>
             )}

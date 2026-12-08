@@ -39,7 +39,7 @@ export function AdminToggleButton({
     <button
       onClick={handleToggle}
       disabled={busy}
-      className={`min-tap inline-flex items-center justify-center rounded-lg px-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+      className={`min-tap inline-flex items-center justify-center rounded-[var(--radius-control)] px-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
         active
           ? "bg-danger/10 text-danger hover:bg-danger/20"
           : "bg-success/10 text-success hover:bg-success/20"
@@ -109,7 +109,7 @@ export function PromoteForm({
     return (
       <button
         onClick={openForm}
-        className="min-tap inline-flex items-center justify-center rounded-lg border border-primary/30 px-3 text-xs font-semibold text-primary transition-colors hover:border-primary hover:bg-primary/5"
+        className="min-tap inline-flex items-center justify-center rounded-[var(--radius-control)] border border-primary/30 px-3 text-xs font-semibold text-primary transition-colors hover:border-primary hover:bg-primary/5"
       >
         {buttonLabel}
       </button>
@@ -136,14 +136,14 @@ export function PromoteForm({
         <button
           type="submit"
           disabled={busy || !wardId}
-          className="min-tap inline-flex flex-1 items-center justify-center rounded-lg bg-primary px-3 text-xs font-semibold text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-tap inline-flex flex-1 items-center justify-center rounded-[var(--radius-control)] bg-primary px-3 text-xs font-semibold text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
         >
           {busy ? "…" : submitLabel}
         </button>
         <button
           type="button"
           onClick={close}
-          className="min-tap inline-flex items-center justify-center rounded-lg border border-zinc-300 px-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-100"
+          className="min-tap inline-flex items-center justify-center rounded-[var(--radius-control)] border border-line px-3 text-xs font-semibold text-ink-2 hover:bg-bg"
         >
           ✕
         </button>
@@ -210,7 +210,7 @@ export function PromoteZonalForm({
     return (
       <button
         onClick={openForm}
-        className="min-tap inline-flex items-center justify-center rounded-lg border border-[#7c3aed]/30 px-3 text-xs font-semibold text-[#6d28d9] transition-colors hover:border-[#7c3aed] hover:bg-[#7c3aed]/5"
+        className="min-tap inline-flex items-center justify-center rounded-[var(--radius-control)] border border-[#7c3aed]/30 px-3 text-xs font-semibold text-[#6d28d9] transition-colors hover:border-[#7c3aed] hover:bg-[#7c3aed]/5"
       >
         {buttonLabel}
       </button>
@@ -237,14 +237,14 @@ export function PromoteZonalForm({
         <button
           type="submit"
           disabled={busy || !zoneId}
-          className="min-tap inline-flex flex-1 items-center justify-center rounded-lg bg-[#6d28d9] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#5b21b6] disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-tap inline-flex flex-1 items-center justify-center rounded-[var(--radius-control)] bg-[#6d28d9] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#5b21b6] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {busy ? "…" : submitLabel}
         </button>
         <button
           type="button"
           onClick={close}
-          className="min-tap inline-flex items-center justify-center rounded-lg border border-zinc-300 px-3 text-xs font-semibold text-zinc-600 hover:bg-zinc-100"
+          className="min-tap inline-flex items-center justify-center rounded-[var(--radius-control)] border border-line px-3 text-xs font-semibold text-ink-2 hover:bg-bg"
         >
           ✕
         </button>
@@ -283,7 +283,7 @@ export function PromoteSuperButton({
     <button
       onClick={handlePromote}
       disabled={busy}
-      className="min-tap inline-flex items-center justify-center rounded-lg border border-[#a00000]/30 px-3 text-xs font-semibold text-primary transition-colors hover:border-primary hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-60"
+      className="min-tap inline-flex items-center justify-center rounded-[var(--radius-control)] border border-[#a00000]/30 px-3 text-xs font-semibold text-primary transition-colors hover:border-primary hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-60"
     >
       {busy ? "…" : label}
     </button>

@@ -106,7 +106,7 @@ export function ComplaintStatusForm({
   }
 
   return (
-    <section aria-labelledby="actions-heading" className="card space-y-4 p-5">
+    <section aria-labelledby="actions-heading" className="card-flat space-y-4 p-5">
       <h2 id="actions-heading" className="text-base font-semibold text-foreground">
         {t("actions")}
       </h2>
@@ -185,7 +185,7 @@ export function ComplaintStatusForm({
       </div>
 
       {isRejecting && (
-        <div className="space-y-3 rounded-lg border border-danger/25 bg-danger/5 p-4">
+        <div className="space-y-3 rounded-[var(--radius-control)] border border-danger/25 bg-danger/5 p-4">
           <Field
             label={t("rejectionReason")}
             htmlFor="rejection-reason"

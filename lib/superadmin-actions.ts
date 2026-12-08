@@ -12,6 +12,7 @@ import {
 import { normalizePhone, wardUpsertSchema } from "@/lib/validation";
 import type { ComplaintStatus } from "@/lib/constants";
 import type { ActionResult } from "@/lib/actions";
+import type { CategoryCount } from "@/lib/admin-actions";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -91,6 +92,7 @@ export interface OverallStats {
   resolvedToday: number;
   resolutionRate: number; // percentage 0–100
   avgResolutionHours: number | null;
+  byCategory: CategoryCount[];
 }
 
 export interface SuperComplaintListItem {
@@ -154,12 +156,13 @@ export async function getOverallStats(): Promise<ActionResult<OverallStats>> {
 
   const { data, error } = await supabase
     .from("complaints")
-    .select("status, due_at, resolved_at, closed_at, created_at")
+    .select("status, category, due_at, resolved_at, closed_at, created_at")
     .is("archived_at", null)
     .eq("is_spam", false);
 
   if (error) return { ok: false, error: "error" };
   const rows = data ?? [];
+  const categoryCounts = new Map<string, number>();
 
   let open = 0,
     overdue = 0,
@@ -168,6 +171,12 @@ export async function getOverallStats(): Promise<ActionResult<OverallStats>> {
     totalResolutionMs = 0;
 
   for (const r of rows) {
+    if (r.category) {
+      categoryCounts.set(
+        r.category as string,
+        (categoryCounts.get(r.category as string) ?? 0) + 1
+      );
+    }
     const isOpen = ["NEW", "ASSIGNED", "IN_PROGRESS"].includes(r.status as string);
     if (isOpen) {
       open++;
@@ -214,6 +223,9 @@ export async function getOverallStats(): Promise<ActionResult<OverallStats>> {
         resolvedWithTime > 0
           ? Math.round(totalResolutionMs / resolvedWithTime / 1000 / 3600)
           : null,
+      byCategory: [...categoryCounts.entries()]
+        .map(([category, count]) => ({ category, count }))
+        .sort((a, b) => b.count - a.count),
     },
   };
 }

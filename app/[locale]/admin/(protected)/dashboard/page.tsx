@@ -9,11 +9,23 @@ import type { DashboardStats } from "@/lib/admin-actions";
 import { ComplaintRealtime } from "@/components/complaint-realtime";
 import { ErrorState } from "@/components/error-state";
 import { WardNotifications } from "@/components/admin/ward-notifications";
+import { StatCard } from "@/components/admin/stat-card";
+import {
+  CategoryBarChart,
+  SlaHealthBar,
+} from "@/components/admin/dashboard-charts";
 import {
   ComplaintPipeline,
   StatusDonut,
   STATUS_COLORS,
 } from "@/components/admin/complaint-visuals";
+import {
+  AlertTriangleIcon,
+  ArrowRightIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  FileTextIcon,
+} from "@/components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -27,43 +39,6 @@ export async function generateMetadata({
   return { title: t("title") };
 }
 
-interface StatCardProps {
-  label: string;
-  value: number;
-  variant?: "default" | "danger" | "success";
-  icon: string;
-}
-
-function StatCard({ label, value, variant = "default", icon }: StatCardProps) {
-  const valueColour =
-    variant === "danger"
-      ? "text-danger"
-      : variant === "success"
-        ? "text-success"
-        : "text-primary";
-
-  return (
-    <div className="card flex items-start gap-4 p-5">
-      <span
-        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ${
-          variant === "danger"
-            ? "bg-danger/10"
-            : variant === "success"
-              ? "bg-success/10"
-              : "bg-primary/10"
-        }`}
-        aria-hidden="true"
-      >
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-zinc-500 truncate">{label}</p>
-        <p className={`text-3xl font-bold tabular-nums ${valueColour}`}>{value}</p>
-      </div>
-    </div>
-  );
-}
-
 export default async function DashboardPage({
   params,
 }: {
@@ -72,6 +47,7 @@ export default async function DashboardPage({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "admin.dashboard" });
   const tp = await getTranslations({ locale, namespace: "process" });
+  const tc = await getTranslations({ locale, namespace: "categories" });
 
   const [result, notificationsResult] = await Promise.all([
     getWardDashboardStats(),
@@ -136,6 +112,17 @@ export default async function DashboardPage({
     { key: "REJECTED", label: tp("stageRejected"), value: stats.rejectedCount, color: STATUS_COLORS.REJECTED },
   ];
 
+  const openOnTrack = Math.max(
+    0,
+    stats.newCount + stats.assignedCount + stats.inProgressCount - stats.overdueCount
+  );
+
+  const categoryItems = stats.byCategory.map((item) => ({
+    key: item.category,
+    label: tc(item.category as Parameters<typeof tc>[0]),
+    value: item.count,
+  }));
+
   return (
     <div className="space-y-8">
       <ComplaintRealtime />
@@ -146,31 +133,29 @@ export default async function DashboardPage({
 
       <WardNotifications notifications={notifications} locale={locale} />
 
-      {/* Stat cards grid */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          icon="📋"
           label={t("newCount")}
           value={stats.newCount}
-          variant="default"
+          icon={<FileTextIcon className="h-5 w-5" />}
         />
         <StatCard
-          icon="⚙️"
           label={t("inProgressCount")}
           value={stats.inProgressCount}
-          variant="default"
+          tone="warning"
+          icon={<ClockIcon className="h-5 w-5" />}
         />
         <StatCard
-          icon="⚠️"
           label={t("overdueCount")}
           value={stats.overdueCount}
-          variant="danger"
+          tone="danger"
+          icon={<AlertTriangleIcon className="h-5 w-5" />}
         />
         <StatCard
-          icon="✅"
           label={t("resolvedToday")}
           value={stats.resolvedToday}
-          variant="success"
+          tone="success"
+          icon={<CheckCircleIcon className="h-5 w-5" />}
         />
       </div>
 
@@ -190,13 +175,36 @@ export default async function DashboardPage({
         />
       </div>
 
-      {/* CTA */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <CategoryBarChart
+          title={tp("categoryMix")}
+          subtitle={tp("categoryMixSubtitle")}
+          items={categoryItems}
+          emptyLabel={tp("noCategoryData")}
+        />
+        <SlaHealthBar
+          title={tp("slaHealth")}
+          subtitle={tp("slaHealthSubtitle")}
+          withinSla={openOnTrack}
+          breached={stats.overdueCount}
+          completed={stats.resolvedCount + stats.closedCount}
+          rejected={stats.rejectedCount}
+          labels={{
+            withinSla: tp("withinSla"),
+            breached: tp("breached"),
+            completed: tp("completed"),
+            rejected: tp("rejected"),
+          }}
+        />
+      </div>
+
       <div>
         <Link
           href={`/${locale}/admin/complaints`}
-          className="min-tap inline-flex items-center gap-2 rounded-lg bg-primary px-6 text-base font-semibold text-white transition-colors hover:bg-primary-dark"
+          className="min-tap inline-flex items-center gap-2 rounded-[var(--radius-control)] bg-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
         >
-          {t("viewAll")} →
+          {t("viewAll")}
+          <ArrowRightIcon className="h-4 w-4" />
         </Link>
       </div>
     </div>

@@ -16,6 +16,7 @@ import {
   LifecycleStepper,
   SlaProgress,
 } from "@/components/admin/complaint-visuals";
+import { MapPinIcon } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,7 @@ export default async function ComplaintDetailPage({
   const tCat = await getTranslations({ locale, namespace: "categories" });
   const tAction = await getTranslations({ locale, namespace: "action" });
   const tp = await getTranslations({ locale, namespace: "process" });
+  const tList = await getTranslations({ locale, namespace: "admin.complaints" });
 
   const result = await getComplaintDetail(id);
 
@@ -101,16 +103,16 @@ export default async function ComplaintDetailPage({
       {/* Back link */}
       <Link
         href={`/${locale}/admin/complaints`}
-        className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+        className="min-tap -ml-2 inline-flex items-center gap-1 rounded-[var(--radius-control)] px-2 text-sm font-medium text-primary hover:underline"
       >
         ← {t("back")}
       </Link>
 
       {/* Header */}
-      <div className="card p-5">
+      <div className="card-flat p-5">
         <div className="flex flex-wrap items-start gap-3">
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+            <p className="text-xs font-semibold uppercase tracking-widest text-ink-3">
               {t("title")}
             </p>
             <h1 className="mt-1 font-mono text-xl font-bold text-foreground">
@@ -125,7 +127,7 @@ export default async function ComplaintDetailPage({
             </span>
             {isOverdue && (
               <span className="inline-flex items-center rounded-full bg-danger px-3 py-1 text-sm font-bold text-white">
-                Overdue
+                {tList("overdueLabel")}
               </span>
             )}
           </div>
@@ -134,20 +136,20 @@ export default async function ComplaintDetailPage({
         {/* Key dates row */}
         <dl className="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
           <div>
-            <dt className="text-xs font-medium text-zinc-500">{t("filed")}</dt>
+            <dt className="text-xs font-medium text-ink-3">{t("filed")}</dt>
             <dd className="mt-0.5 font-medium text-foreground">
               {formatDate(complaint.created_at, locale)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium text-zinc-500">{t("due")}</dt>
+            <dt className="text-xs font-medium text-ink-3">{t("due")}</dt>
             <dd className={`mt-0.5 font-medium ${isOverdue ? "text-danger" : "text-foreground"}`}>
               {formatDate(complaint.due_at, locale)}
             </dd>
           </div>
           {complaint.resolved_at && (
             <div>
-              <dt className="text-xs font-medium text-zinc-500">{t("resolved")}</dt>
+              <dt className="text-xs font-medium text-ink-3">{t("resolved")}</dt>
               <dd className="mt-0.5 font-medium text-success">
                 {formatDate(complaint.resolved_at, locale)}
               </dd>
@@ -188,9 +190,9 @@ export default async function ComplaintDetailPage({
         {/* Left column (2/3) */}
         <div className="space-y-6 lg:col-span-2">
           {/* Category & description */}
-          <section className="card p-5 space-y-4">
+          <section className="card-flat p-5 space-y-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+              <p className="text-xs font-semibold uppercase tracking-widest text-ink-3">
                 {tCat("label")}
               </p>
               <p className="mt-1 text-base font-semibold text-foreground">
@@ -198,10 +200,10 @@ export default async function ComplaintDetailPage({
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+              <p className="text-xs font-semibold uppercase tracking-widest text-ink-3">
                 {t("description")}
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-foreground whitespace-pre-wrap">
+              <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground [overflow-wrap:anywhere]">
                 {complaint.description}
               </p>
             </div>
@@ -209,7 +211,7 @@ export default async function ComplaintDetailPage({
 
           {/* Issue photos */}
           {issuePhotos.length > 0 && (
-            <section aria-labelledby="photos-heading" className="card p-5 space-y-3">
+            <section aria-labelledby="photos-heading" className="card-flat p-5 space-y-3">
               <h2 id="photos-heading" className="text-base font-semibold text-foreground">
                 {t("photos")}
               </h2>
@@ -223,12 +225,12 @@ export default async function ComplaintDetailPage({
                       href={url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block overflow-hidden rounded-lg border border-zinc-200 hover:opacity-90 transition-opacity"
+                      className="block overflow-hidden rounded-[var(--radius-control)] border border-line hover:opacity-90 transition-opacity"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={url}
-                        alt={`Issue photo ${i + 1}`}
+                        alt={`${t("photos")} ${i + 1}`}
                         className="aspect-square w-full object-cover"
                       />
                     </a>
@@ -240,7 +242,7 @@ export default async function ComplaintDetailPage({
 
           {/* Proof photos */}
           {proofPhotos.length > 0 && (
-            <section aria-labelledby="proof-photos-heading" className="card p-5 space-y-3">
+            <section aria-labelledby="proof-photos-heading" className="card-flat p-5 space-y-3">
               <h2 id="proof-photos-heading" className="text-base font-semibold text-foreground">
                 {t("proofPhotos")}
               </h2>
@@ -254,12 +256,12 @@ export default async function ComplaintDetailPage({
                       href={url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block overflow-hidden rounded-lg border border-zinc-200 hover:opacity-90 transition-opacity"
+                      className="block overflow-hidden rounded-[var(--radius-control)] border border-line hover:opacity-90 transition-opacity"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={url}
-                        alt={`Proof photo ${i + 1}`}
+                        alt={`${t("proofPhotos")} ${i + 1}`}
                         className="aspect-square w-full object-cover"
                       />
                     </a>
@@ -275,14 +277,14 @@ export default async function ComplaintDetailPage({
           )}
 
           {/* Activity timeline */}
-          <section aria-labelledby="timeline-heading" className="card p-5 space-y-4">
+          <section aria-labelledby="timeline-heading" className="card-flat p-5 space-y-4">
             <h2 id="timeline-heading" className="text-base font-semibold text-foreground">
               {t("timeline")}
             </h2>
             {complaint.updates.length === 0 ? (
-              <p className="text-sm text-zinc-500">{t("noActivity")}</p>
+              <p className="text-sm text-ink-3">{t("noActivity")}</p>
             ) : (
-              <ol className="relative space-y-4 border-l-2 border-zinc-100 pl-5">
+              <ol className="relative space-y-4 border-l-2 border-line pl-5">
                 {complaint.updates.map((update) => (
                   <li key={update.id} className="relative">
                     {/* Timeline dot */}
@@ -293,16 +295,16 @@ export default async function ComplaintDetailPage({
                       <p className="text-sm font-semibold text-foreground">
                         {tAction(update.action as Parameters<typeof tAction>[0])}
                         {update.actor_name && (
-                          <span className="ml-1 font-normal text-zinc-500">
-                            by {update.actor_name}
+                          <span className="ml-1 font-normal text-ink-3">
+                            · {update.actor_name}
                           </span>
                         )}
                       </p>
-                      <p className="text-xs text-zinc-400 mt-0.5">
+                      <p className="text-xs text-ink-3 mt-0.5">
                         {formatDate(update.created_at, locale)}
                       </p>
                       {update.note && (
-                        <p className="mt-1 text-sm text-zinc-600 italic">
+                        <p className="mt-1 break-words text-sm italic text-ink-2 [overflow-wrap:anywhere]">
                           &ldquo;{update.note}&rdquo;
                         </p>
                       )}
@@ -317,19 +319,19 @@ export default async function ComplaintDetailPage({
         {/* Right column (1/3) */}
         <div className="space-y-6">
           {/* Citizen info */}
-          <section aria-labelledby="citizen-heading" className="card p-5 space-y-3">
+          <section aria-labelledby="citizen-heading" className="card-flat p-5 space-y-3">
             <h2 id="citizen-heading" className="text-base font-semibold text-foreground">
               {t("citizenInfo")}
             </h2>
             <dl className="space-y-3 text-sm">
               <div>
-                <dt className="text-xs font-medium text-zinc-500">{t("name")}</dt>
-                <dd className="mt-0.5 font-medium text-foreground">
+                <dt className="text-xs font-medium text-ink-3">{t("name")}</dt>
+                <dd className="mt-0.5 break-words font-medium text-foreground [overflow-wrap:anywhere]">
                   {complaint.citizen_name}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-zinc-500">{t("phone")}</dt>
+                <dt className="text-xs font-medium text-ink-3">{t("phone")}</dt>
                 <dd className="mt-0.5 font-mono text-foreground">
                   {redactPhone(complaint.citizen_phone)}
                 </dd>
@@ -339,25 +341,28 @@ export default async function ComplaintDetailPage({
 
           {/* Location */}
           {(complaint.lat !== null || complaint.address_text) && (
-            <section aria-labelledby="location-heading" className="card p-5 space-y-3">
+            <section aria-labelledby="location-heading" className="card-flat p-5 space-y-3">
               <h2 id="location-heading" className="text-base font-semibold text-foreground">
                 {t("location")}
               </h2>
               {complaint.address_text && (
-                <p className="text-sm text-zinc-700">{complaint.address_text}</p>
+                <p className="break-words text-sm text-ink-2 [overflow-wrap:anywhere]">
+                  {complaint.address_text}
+                </p>
               )}
               {complaint.lat !== null && complaint.lng !== null && (
                 <div className="space-y-1.5">
-                  <p className="text-xs text-zinc-500 font-mono">
+                  <p className="text-xs text-ink-3 font-mono">
                     {complaint.lat.toFixed(6)}, {complaint.lng.toFixed(6)}
                   </p>
                   <a
                     href={`https://www.google.com/maps?q=${complaint.lat},${complaint.lng}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+                    className="min-tap inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
                   >
-                    🗺 {t("viewMap")} ↗
+                    <MapPinIcon className="h-4 w-4" />
+                    {t("viewMap")}
                   </a>
                 </div>
               )}
@@ -366,9 +371,11 @@ export default async function ComplaintDetailPage({
 
           {/* Rejection reason (if rejected) */}
           {complaint.status === "REJECTED" && complaint.rejection_reason && (
-            <section className="card border-danger/30 p-5 space-y-2">
-              <h2 className="text-base font-semibold text-danger">Rejected</h2>
-              <p className="text-sm text-zinc-700 italic">
+            <section className="card-flat border-danger/30 p-5 space-y-2">
+              <h2 className="text-base font-semibold text-danger">
+                {tStatus("REJECTED")}
+              </h2>
+              <p className="break-words text-sm italic text-ink-2 [overflow-wrap:anywhere]">
                 &ldquo;{complaint.rejection_reason}&rdquo;
               </p>
             </section>

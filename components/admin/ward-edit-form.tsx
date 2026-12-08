@@ -92,7 +92,7 @@ export function AddWardForm() {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="min-tap inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-surface px-5 text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-primary/5"
+        className="min-tap inline-flex items-center gap-2 rounded-[var(--radius-control)] border border-primary/30 bg-surface px-5 text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-primary/5"
       >
         + {t("addWard")}
       </button>
@@ -100,12 +100,12 @@ export function AddWardForm() {
   }
 
   return (
-    <div className="card p-5">
+    <div className="card-flat p-5">
       <h2 className="mb-4 text-base font-bold text-foreground">{t("addWard")}</h2>
       {error && (
         <div
           role="alert"
-          className="mb-4 rounded-lg border border-danger/30 bg-danger/8 px-4 py-3 text-sm font-medium text-danger"
+          className="mb-4 rounded-[var(--radius-control)] border border-danger/30 bg-danger/8 px-4 py-3 text-sm font-medium text-danger"
         >
           {error}
         </div>
@@ -185,7 +185,7 @@ export function AddWardForm() {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="min-tap inline-flex items-center justify-center rounded-lg border border-zinc-300 px-5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100"
+            className="min-tap inline-flex items-center justify-center rounded-[var(--radius-control)] border border-line px-5 text-sm font-semibold text-ink-2 hover:bg-bg"
           >
             {t("cancel")}
           </button>
@@ -291,7 +291,7 @@ export function WardEditForm({ wardId, initial }: WardEditFormProps) {
     return (
       <button
         onClick={openEdit}
-        className="min-tap inline-flex items-center justify-center rounded-lg border border-zinc-300 px-3 text-sm font-semibold text-zinc-700 hover:bg-zinc-50"
+        className="min-tap inline-flex items-center justify-center rounded-[var(--radius-control)] border border-line px-3 text-sm font-semibold text-ink-2 hover:bg-primary-soft/30"
       >
         {t("edit")}
       </button>
@@ -366,7 +366,7 @@ export function WardEditForm({ wardId, initial }: WardEditFormProps) {
           checked={form.active}
           onChange={(e) => update("active", e.target.checked)}
           disabled={busy}
-          className="h-4 w-4 rounded border-zinc-300 accent-primary"
+          className="h-4 w-4 rounded border-line accent-primary"
         />
         <label
           htmlFor={`edit-active-${wardId}`}
@@ -389,7 +389,7 @@ export function WardEditForm({ wardId, initial }: WardEditFormProps) {
           type="button"
           onClick={() => setEditing(false)}
           disabled={busy}
-          className="min-tap inline-flex items-center justify-center rounded-lg border border-zinc-300 px-5 text-sm font-semibold text-zinc-600 hover:bg-zinc-100 disabled:opacity-50"
+          className="min-tap inline-flex items-center justify-center rounded-[var(--radius-control)] border border-line px-5 text-sm font-semibold text-ink-2 hover:bg-bg disabled:opacity-50"
         >
           {t("cancel")}
         </button>

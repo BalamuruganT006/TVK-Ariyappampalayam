@@ -17,6 +17,7 @@ import {
   StatusDonut,
   STATUS_COLORS,
 } from "@/components/admin/complaint-visuals";
+import { ArrowRightIcon } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -131,7 +132,7 @@ export default async function ZonalComplaintsPage({
 
       <div>
         <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
-        <p className="mt-1 text-sm text-zinc-500">{t("subtitle")}</p>
+        <p className="mt-1 text-sm text-ink-3">{t("subtitle")}</p>
       </div>
 
       {stats && (
@@ -170,10 +171,10 @@ export default async function ZonalComplaintsPage({
               href={href}
               role="tab"
               aria-selected={isActive}
-              className={`min-tap inline-flex items-center rounded-lg px-4 text-sm font-semibold transition-colors ${
+              className={`min-tap inline-flex items-center rounded-[var(--radius-control)] px-4 text-sm font-semibold transition-colors ${
                 isActive
                   ? "bg-primary text-white"
-                  : "bg-surface border border-zinc-200 text-zinc-600 hover:border-primary/50 hover:text-primary"
+                  : "bg-surface border border-line text-ink-2 hover:border-primary/50 hover:text-primary"
               }`}
             >
               {label}
@@ -188,10 +189,10 @@ export default async function ZonalComplaintsPage({
             `/${locale}/zonal/complaints` +
             buildQuery(currentParams, { ward: undefined, page: undefined })
           }
-          className={`min-tap inline-flex items-center rounded-lg px-4 text-sm font-semibold transition-colors ${
+          className={`min-tap inline-flex items-center rounded-[var(--radius-control)] px-4 text-sm font-semibold transition-colors ${
             !wardFilter
               ? "bg-primary-dark text-white"
-              : "bg-surface border border-zinc-200 text-zinc-600 hover:border-primary/50 hover:text-primary"
+              : "bg-surface border border-line text-ink-2 hover:border-primary/50 hover:text-primary"
           }`}
         >
           {t("allWards")}
@@ -206,10 +207,10 @@ export default async function ZonalComplaintsPage({
                 page: undefined,
               })
             }
-            className={`min-tap inline-flex items-center rounded-lg px-4 text-sm font-semibold transition-colors ${
+            className={`min-tap inline-flex items-center rounded-[var(--radius-control)] px-4 text-sm font-semibold transition-colors ${
               wardFilter === ward.ward_id
                 ? "bg-primary-dark text-white"
-                : "bg-surface border border-zinc-200 text-zinc-600 hover:border-primary/50 hover:text-primary"
+                : "bg-surface border border-line text-ink-2 hover:border-primary/50 hover:text-primary"
             }`}
           >
             {ward.ward_number}.{" "}
@@ -223,11 +224,11 @@ export default async function ZonalComplaintsPage({
       {result.ok && items.length === 0 && <EmptyState title={t("noResults")} />}
 
       {items.length > 0 && (
-        <div className="card overflow-hidden">
+        <div className="card-flat overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-zinc-100 bg-zinc-50/60 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                <tr className="border-b border-line bg-bg text-left text-xs font-semibold uppercase tracking-wide text-ink-3">
                   <th className="px-4 py-3">{t("ticket")}</th>
                   <th className="px-4 py-3 hidden sm:table-cell">
                     {t("ward")}
@@ -243,27 +244,27 @@ export default async function ZonalComplaintsPage({
                   <th className="px-4 py-3 sr-only">{t("viewDetails")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100">
+              <tbody className="divide-y divide-line">
                 {items.map((item) => (
                   <tr
                     key={item.id}
-                    className={`transition-colors hover:bg-zinc-50 ${
+                    className={`transition-colors hover:bg-primary-soft/30 ${
                       item.overdue ? "bg-danger/5" : ""
                     }`}
                   >
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-zinc-700">
+                    <td className="px-4 py-3 font-mono text-sm font-semibold text-ink-2">
                       {item.ticket_no}
                     </td>
-                    <td className="px-4 py-3 hidden sm:table-cell text-zinc-700">
+                    <td className="px-4 py-3 hidden sm:table-cell text-ink-2">
                       {item.ward_number}.{" "}
                       {locale === "ta"
                         ? item.ward_name_ta
                         : item.ward_name_en}
                     </td>
-                    <td className="px-4 py-3 hidden md:table-cell text-zinc-700">
+                    <td className="px-4 py-3 hidden md:table-cell text-ink-2">
                       {tCat(item.category as Parameters<typeof tCat>[0])}
                     </td>
-                    <td className="px-4 py-3 text-zinc-700">
+                    <td className="px-4 py-3 text-ink-2">
                       {item.citizen_name}
                     </td>
                     <td className="px-4 py-3">
@@ -280,15 +281,16 @@ export default async function ZonalComplaintsPage({
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-3 hidden md:table-cell text-zinc-500 text-xs">
+                    <td className="px-4 py-3 hidden md:table-cell text-sm text-ink-3">
                       {formatDate(item.due_at, locale)}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <Link
                         href={`/${locale}/zonal/complaints/${item.id}`}
-                        className="min-tap inline-flex items-center justify-center rounded-lg px-3 text-xs font-semibold text-primary hover:bg-primary/8 transition-colors"
+                        className="min-tap inline-flex items-center justify-center gap-1 rounded-[var(--radius-control)] px-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
                       >
-                        {t("viewDetails")} →
+                        {t("viewDetails")}
+                        <ArrowRightIcon className="h-4 w-4" />
                       </Link>
                     </td>
                   </tr>
@@ -309,7 +311,7 @@ export default async function ZonalComplaintsPage({
                 : "#"
             }
             aria-disabled={page <= 1}
-            className={`min-tap inline-flex items-center rounded-lg border border-zinc-200 bg-surface px-4 text-sm font-medium transition-colors ${
+            className={`min-tap inline-flex items-center rounded-[var(--radius-control)] border border-line bg-surface px-4 text-sm font-medium transition-colors ${
               page <= 1
                 ? "pointer-events-none opacity-40"
                 : "hover:border-primary/50 hover:text-primary"
@@ -318,7 +320,7 @@ export default async function ZonalComplaintsPage({
             ← {t("previous")}
           </Link>
 
-          <span className="text-sm text-zinc-500">
+          <span className="text-sm text-ink-3">
             {t("pageOf", { page, total: totalPages })}
           </span>
 
@@ -330,7 +332,7 @@ export default async function ZonalComplaintsPage({
                 : "#"
             }
             aria-disabled={page >= totalPages}
-            className={`min-tap inline-flex items-center rounded-lg border border-zinc-200 bg-surface px-4 text-sm font-medium transition-colors ${
+            className={`min-tap inline-flex items-center rounded-[var(--radius-control)] border border-line bg-surface px-4 text-sm font-medium transition-colors ${
               page >= totalPages
                 ? "pointer-events-none opacity-40"
                 : "hover:border-primary/50 hover:text-primary"

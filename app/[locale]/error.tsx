@@ -25,13 +25,13 @@ export default function LocaleErrorPage({
           <button
             type="button"
             onClick={() => retry()}
-            className="min-tap inline-flex items-center justify-center rounded-lg bg-primary px-6 font-semibold text-background transition-colors hover:bg-primary-dark"
+            className="min-tap inline-flex min-h-12 items-center justify-center rounded-[var(--radius-control)] bg-primary px-6 font-semibold text-background transition-colors hover:bg-primary-dark"
           >
             {t("retry")}
           </button>
           <Link
             href="/"
-            className="min-tap inline-flex items-center justify-center rounded-lg border border-zinc-200 px-6 font-semibold text-foreground transition-colors hover:bg-zinc-50"
+            className="min-tap inline-flex min-h-12 items-center justify-center rounded-[var(--radius-control)] border border-line bg-surface px-6 font-semibold text-foreground transition-colors hover:bg-bg"
           >
             {t("backHome")}
           </Link>

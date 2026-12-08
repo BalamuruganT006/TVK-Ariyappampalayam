@@ -14,6 +14,7 @@ import {
   LifecycleStepper,
   SlaProgress,
 } from "@/components/admin/complaint-visuals";
+import { MapPinIcon } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -99,21 +100,21 @@ export default async function ZonalComplaintDetailPage({
 
       <Link
         href={`/${locale}/zonal/complaints`}
-        className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+        className="min-tap -ml-2 inline-flex items-center gap-1 rounded-[var(--radius-control)] px-2 text-sm font-medium text-primary hover:underline"
       >
         ← {t("back")}
       </Link>
 
-      <div className="card p-5">
+      <div className="card-flat p-5">
         <div className="flex flex-wrap items-start gap-3">
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+            <p className="text-xs font-semibold uppercase tracking-widest text-ink-3">
               {t("title")}
             </p>
             <h1 className="mt-1 font-mono text-xl font-bold text-foreground">
               {complaint.ticket_no}
             </h1>
-            <p className="mt-1 text-sm text-zinc-500">
+            <p className="mt-1 text-sm text-ink-3">
               {complaint.ward_number}. {wardName}
               {zoneName ? ` · ${zoneName}` : ""}
             </p>
@@ -134,13 +135,13 @@ export default async function ZonalComplaintDetailPage({
 
         <dl className="mt-4 grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
           <div>
-            <dt className="text-xs font-medium text-zinc-500">{t("filed")}</dt>
-            <dd className="mt-0.5 font-medium text-foreground">
+            <dt className="text-xs font-medium text-ink-3">{t("filed")}</dt>
+            <dd className="mt-0.5 break-words font-medium text-foreground [overflow-wrap:anywhere]">
               {formatDate(complaint.created_at, locale)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs font-medium text-zinc-500">{t("due")}</dt>
+            <dt className="text-xs font-medium text-ink-3">{t("due")}</dt>
             <dd
               className={`mt-0.5 font-medium ${
                 isOverdue ? "text-danger" : "text-foreground"
@@ -151,7 +152,7 @@ export default async function ZonalComplaintDetailPage({
           </div>
           {complaint.resolved_at && (
             <div>
-              <dt className="text-xs font-medium text-zinc-500">{t("resolved")}</dt>
+              <dt className="text-xs font-medium text-ink-3">{t("resolved")}</dt>
               <dd className="mt-0.5 font-medium text-success">
                 {formatDate(complaint.resolved_at, locale)}
               </dd>
@@ -189,9 +190,9 @@ export default async function ZonalComplaintDetailPage({
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <section className="card p-5 space-y-4">
+          <section className="card-flat p-5 space-y-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+              <p className="text-xs font-semibold uppercase tracking-widest text-ink-3">
                 {tCat("label")}
               </p>
               <p className="mt-1 text-base font-semibold text-foreground">
@@ -199,17 +200,17 @@ export default async function ZonalComplaintDetailPage({
               </p>
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+              <p className="text-xs font-semibold uppercase tracking-widest text-ink-3">
                 {t("description")}
               </p>
-              <p className="mt-1 text-sm leading-relaxed text-foreground whitespace-pre-wrap">
+              <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground [overflow-wrap:anywhere]">
                 {complaint.description}
               </p>
             </div>
           </section>
 
           {issuePhotos.length > 0 && (
-            <section aria-labelledby="photos-heading" className="card p-5 space-y-3">
+            <section aria-labelledby="photos-heading" className="card-flat p-5 space-y-3">
               <h2
                 id="photos-heading"
                 className="text-base font-semibold text-foreground"
@@ -226,12 +227,12 @@ export default async function ZonalComplaintDetailPage({
                       href={url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block overflow-hidden rounded-lg border border-zinc-200 transition-opacity hover:opacity-90"
+                      className="block overflow-hidden rounded-[var(--radius-control)] border border-line transition-opacity hover:opacity-90"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={url}
-                        alt={`Issue photo ${i + 1}`}
+                        alt={`${t("photos")} ${i + 1}`}
                         className="aspect-square w-full object-cover"
                       />
                     </a>
@@ -244,7 +245,7 @@ export default async function ZonalComplaintDetailPage({
           {proofPhotos.length > 0 && (
             <section
               aria-labelledby="proof-photos-heading"
-              className="card p-5 space-y-3"
+              className="card-flat p-5 space-y-3"
             >
               <h2
                 id="proof-photos-heading"
@@ -262,12 +263,12 @@ export default async function ZonalComplaintDetailPage({
                       href={url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block overflow-hidden rounded-lg border border-zinc-200 transition-opacity hover:opacity-90"
+                      className="block overflow-hidden rounded-[var(--radius-control)] border border-line transition-opacity hover:opacity-90"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={url}
-                        alt={`Proof photo ${i + 1}`}
+                        alt={`${t("proofPhotos")} ${i + 1}`}
                         className="aspect-square w-full object-cover"
                       />
                     </a>
@@ -279,7 +280,7 @@ export default async function ZonalComplaintDetailPage({
 
           <section
             aria-labelledby="timeline-heading"
-            className="card p-5 space-y-4"
+            className="card-flat p-5 space-y-4"
           >
             <h2
               id="timeline-heading"
@@ -288,9 +289,9 @@ export default async function ZonalComplaintDetailPage({
               {t("timeline")}
             </h2>
             {complaint.updates.length === 0 ? (
-              <p className="text-sm text-zinc-500">{t("noActivity")}</p>
+              <p className="text-sm text-ink-3">{t("noActivity")}</p>
             ) : (
-              <ol className="relative space-y-4 border-l-2 border-zinc-100 pl-5">
+              <ol className="relative space-y-4 border-l-2 border-line pl-5">
                 {complaint.updates.map((update) => (
                   <li key={update.id} className="relative">
                     <span className="absolute -left-[1.65rem] mt-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary ring-2 ring-surface">
@@ -302,16 +303,16 @@ export default async function ZonalComplaintDetailPage({
                           update.action as Parameters<typeof tAction>[0]
                         )}
                         {update.actor_name && (
-                          <span className="ml-1 font-normal text-zinc-500">
-                            by {update.actor_name}
+                          <span className="ml-1 font-normal text-ink-3">
+                            � {update.actor_name}
                           </span>
                         )}
                       </p>
-                      <p className="text-xs text-zinc-400 mt-0.5">
+                      <p className="text-xs text-ink-3 mt-0.5">
                         {formatDate(update.created_at, locale)}
                       </p>
                       {update.note && (
-                        <p className="mt-1 text-sm text-zinc-600 italic">
+                        <p className="mt-1 break-words text-sm italic text-ink-2 [overflow-wrap:anywhere]">
                           &ldquo;{update.note}&rdquo;
                         </p>
                       )}
@@ -326,7 +327,7 @@ export default async function ZonalComplaintDetailPage({
         <div className="space-y-6">
           <section
             aria-labelledby="citizen-heading"
-            className="card p-5 space-y-3"
+            className="card-flat p-5 space-y-3"
           >
             <h2
               id="citizen-heading"
@@ -336,15 +337,15 @@ export default async function ZonalComplaintDetailPage({
             </h2>
             <dl className="space-y-3 text-sm">
               <div>
-                <dt className="text-xs font-medium text-zinc-500">
+                <dt className="text-xs font-medium text-ink-3">
                   {t("name")}
                 </dt>
-                <dd className="mt-0.5 font-medium text-foreground">
+                <dd className="mt-0.5 break-words font-medium text-foreground [overflow-wrap:anywhere]">
                   {complaint.citizen_name}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-zinc-500">
+                <dt className="text-xs font-medium text-ink-3">
                   {t("phone")}
                 </dt>
                 <dd className="mt-0.5 font-mono text-foreground">
@@ -357,7 +358,7 @@ export default async function ZonalComplaintDetailPage({
           {(complaint.lat !== null || complaint.address_text) && (
             <section
               aria-labelledby="location-heading"
-              className="card p-5 space-y-3"
+              className="card-flat p-5 space-y-3"
             >
               <h2
                 id="location-heading"
@@ -366,22 +367,23 @@ export default async function ZonalComplaintDetailPage({
                 {t("location")}
               </h2>
               {complaint.address_text && (
-                <p className="text-sm text-zinc-700">
+                <p className="break-words text-sm text-ink-2 [overflow-wrap:anywhere]">
                   {complaint.address_text}
                 </p>
               )}
               {complaint.lat !== null && complaint.lng !== null && (
                 <div className="space-y-1.5">
-                  <p className="text-xs font-zinc-500 font-mono text-zinc-500">
+                  <p className="text-xs font-mono text-ink-3">
                     {complaint.lat.toFixed(6)}, {complaint.lng.toFixed(6)}
                   </p>
                   <a
                     href={`https://www.google.com/maps?q=${complaint.lat},${complaint.lng}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+                    className="min-tap inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
                   >
-                    🗺 {t("viewMap")} ↗
+                    <MapPinIcon className="h-4 w-4" />
+                    {t("viewMap")}
                   </a>
                 </div>
               )}
@@ -389,11 +391,11 @@ export default async function ZonalComplaintDetailPage({
           )}
 
           {complaint.status === "REJECTED" && complaint.rejection_reason && (
-            <section className="card border-danger/30 p-5 space-y-2">
+            <section className="card-flat border-danger/30 p-5 space-y-2">
               <h2 className="text-base font-semibold text-danger">
-                Rejected
+                {tStatus("REJECTED")}
               </h2>
-              <p className="text-sm text-zinc-700 italic">
+              <p className="text-sm text-ink-2 italic">
                 &ldquo;{complaint.rejection_reason}&rdquo;
               </p>
             </section>

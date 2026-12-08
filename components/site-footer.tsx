@@ -1,10 +1,20 @@
-import { Link } from "@/i18n/navigation";
-import { getTranslations } from "next-intl/server";
+"use client";
 
-export async function SiteFooter() {
-  const t = await getTranslations("footer");
-  const p = await getTranslations("privacy");
-  const h = await getTranslations("header");
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
+
+export function SiteFooter() {
+  const t = useTranslations("footer");
+  const p = useTranslations("privacy");
+  const h = useTranslations("header");
+  const pathname = usePathname();
+
+  const isPortal =
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/zonal") ||
+    pathname.startsWith("/superadmin");
+
+  if (isPortal) return null;
 
   return (
     <footer className="mt-10 border-t border-primary/15 bg-primary-dark text-background">
@@ -23,13 +33,13 @@ export async function SiteFooter() {
             <p className="font-semibold">{t("sla")}</p>
             <Link
               href="/privacy"
-              className="block underline underline-offset-2 hover:text-background"
+              className="flex min-h-11 items-center underline underline-offset-2 hover:text-background"
             >
               {p("title")}
             </Link>
             <Link
               href="/admin/login"
-              className="block underline underline-offset-2 hover:text-background"
+              className="flex min-h-11 items-center underline underline-offset-2 hover:text-background"
             >
               {t("adminLogin")}
             </Link>

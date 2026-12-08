@@ -26,13 +26,13 @@ export default async function AdminLoginPage({
   const t = await getTranslations({ locale, namespace: "admin.login" });
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bg px-4 py-12">
+    <div className="flex min-h-dvh items-center justify-center bg-bg px-4 py-12">
       <div className="w-full max-w-md">
         {/* Card */}
-        <div className="card overflow-hidden">
+        <div className="card-flat overflow-hidden">
           {/* Crimson header */}
           <div className="hero-band px-6 py-8 text-center">
-            <div className="inline-flex h-12 w-16 items-center justify-center rounded-lg bg-primary-dark font-bold tracking-widest text-accent text-lg mb-3">
+            <div className="mb-3 inline-flex h-12 w-16 items-center justify-center rounded-[var(--radius-control)] bg-primary-dark text-lg font-bold tracking-widest text-accent">
               TVK
             </div>
             <h1 className="text-xl font-bold text-white">{t("title")}</h1>
@@ -44,7 +44,7 @@ export default async function AdminLoginPage({
           </div>
         </div>
 
-        <p className="mt-6 text-center text-xs text-zinc-500">
+        <p className="mt-6 text-center text-sm text-ink-2">
           {t("accessNote")}
         </p>
       </div>

@@ -17,6 +17,7 @@
   --color-primary-dark: #5d1215;
   --color-primary-soft: #f3e5e4;
   --color-accent: #c9a227;
+  --color-accent-bright: #e6c65c;
   --color-accent-dark: #7a5c0e;
   --color-accent-soft: #f7edd2;
   --color-surface: #fffdfa;
@@ -24,7 +25,7 @@
   --color-background: #fffdfa;
   --color-foreground: #1c1917;
   --color-ink-2: #57534e;
-  --color-ink-3: #7a7269;
+  --color-ink-3: #6f675f;
   --color-line: #e6ddd2;
 
   /* Semantic */
@@ -95,9 +96,9 @@
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     line-height: 1;
     text-transform: uppercase;
     color: var(--color-primary);

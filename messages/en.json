@@ -215,6 +215,7 @@
     "disclaimer": "No political party logo, flag or leader photos are used on this site."
   },
   "privacy": {
+    "eyebrow": "Your data",
     "title": "Privacy notice",
     "body": "We collect your name, phone and location to file a complaint. These are visible only to the ward in-charge and administrators. Phone numbers are never shown on the public track page. Closed complaints are retained for 12 months and then deleted.",
     "back": "Back home"
@@ -488,7 +489,12 @@
       "avgHours": "Avg hrs",
       "lastLogin": "Last login",
       "inactive": "Inactive",
-      "noData": "No analytics data available."
+      "noData": "No analytics data available.",
+      "rateChartTitle": "Resolution rate by ward admin",
+      "rateChartSubtitle": "Each bar is one administrator; the mark is the 80% target.",
+      "zonalRateChartTitle": "Resolution rate by zonal admin",
+      "zonalRateChartSubtitle": "Aggregated across each zonal administrator's wards.",
+      "rateTarget": "Target 80%"
     },
     "reports": {
       "title": "Reports",
@@ -533,6 +539,19 @@
     "escalated": "Escalated",
     "noData": "No data yet.",
     "currentStage": "Current stage",
-    "reopened": "Reopened"
+    "reopened": "Reopened",
+    "categoryMix": "By category",
+    "categoryMixSubtitle": "Where complaints are coming from.",
+    "slaHealth": "SLA health",
+    "slaHealthSubtitle": "Open complaints against their deadline.",
+    "withinSla": "Open within SLA",
+    "breached": "Open overdue",
+    "completed": "Resolved or closed",
+    "rejected": "Rejected",
+    "noCategoryData": "No complaints yet.",
+    "wardRisk": "Overdue by ward",
+    "wardRiskSubtitle": "Wards carrying the most overdue complaints.",
+    "noOverdueWards": "No overdue complaints in any ward.",
+    "targetLabel": "The vertical mark shows the 80% target."
   }
 }

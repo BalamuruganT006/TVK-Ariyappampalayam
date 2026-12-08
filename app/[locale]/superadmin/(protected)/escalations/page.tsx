@@ -6,6 +6,7 @@ import { ComplaintRealtime } from "@/components/complaint-realtime";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorState } from "@/components/error-state";
 import { ComplaintPipeline } from "@/components/admin/complaint-visuals";
+import { ArrowRightIcon } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -21,9 +22,9 @@ export async function generateMetadata({
 
 function levelBadgeClass(level: 1 | 2 | 3): string {
   if (level === 3)
-    return "bg-danger/15 text-danger font-bold animate-pulse ring-2 ring-danger/30";
-  if (level === 2) return "bg-orange-100 text-orange-800";
-  return "bg-yellow-100 text-yellow-800";
+    return "bg-danger/15 text-danger font-bold ring-2 ring-danger/30";
+  if (level === 2) return "bg-warning-soft text-warning";
+  return "bg-accent-soft text-accent-dark";
 }
 
 export default async function EscalationsPage({
@@ -61,7 +62,7 @@ export default async function EscalationsPage({
       <ComplaintRealtime />
       <div>
         <h1 className="text-2xl font-bold text-foreground">{t("title")}</h1>
-        <p className="mt-1 text-sm text-zinc-500">{t("subtitle")}</p>
+        <p className="mt-1 text-sm text-ink-2">{t("subtitle")}</p>
       </div>
 
       <ComplaintPipeline
@@ -91,7 +92,7 @@ export default async function EscalationsPage({
             }
 
             return (
-              <li key={item.id} className="card p-5">
+              <li key={item.id} className="card-flat p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   {/* Left: escalation badge + ticket info */}
                   <div className="flex flex-wrap items-center gap-3">
@@ -106,7 +107,7 @@ export default async function EscalationsPage({
                       <p className="font-bold text-foreground">
                         {item.ticket_no}
                       </p>
-                      <p className="text-sm text-zinc-500">
+                      <p className="text-sm text-ink-2">
                         {categoryLabel} &middot; {t("overdueBy")}{" "}
                         <span className="font-semibold text-danger">
                           {Math.round(item.overdue_hours)} {t("hours")}
@@ -118,38 +119,38 @@ export default async function EscalationsPage({
                   {/* Right: view link */}
                   <Link
                     href={`/${locale}/superadmin/complaints/${item.id}`}
-                    className="min-tap inline-flex items-center justify-center rounded-lg border border-primary/30 px-4 text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-primary/5"
+                    className="min-tap inline-flex items-center justify-center rounded-[var(--radius-control)] border border-primary/30 px-4 text-sm font-semibold text-primary transition-colors hover:border-primary hover:bg-primary/5"
                   >
-                    {t("viewComplaint")} →
+                    {t("viewComplaint")}
+                    <ArrowRightIcon className="h-4 w-4" />
                   </Link>
                 </div>
 
                 {/* Ward + incharge row */}
-                <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-zinc-100 pt-4">
-                  <div className="text-sm text-zinc-600">
+                <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-line pt-4">
+                  <div className="text-sm text-ink-2">
                     <span className="font-semibold">
                       {item.ward_number}. {wardName}
                     </span>
                   </div>
 
                   <div className="flex flex-1 flex-wrap items-center justify-between gap-3">
-                    <div className="text-sm text-zinc-600">
+                    <div className="text-sm text-ink-2">
                       <span className="font-medium">{t("incharge")}: </span>
                       {item.incharge_name ?? (
-                        <span className="text-zinc-400 italic">—</span>
+                        <span className="text-ink-3 italic">—</span>
                       )}
                     </div>
 
                     {item.incharge_phone ? (
                       <a
                         href={`tel:${item.incharge_phone}`}
-                        className="min-tap inline-flex items-center gap-2 rounded-xl bg-success px-5 text-sm font-bold text-white transition-colors hover:bg-success/85"
+                        className="min-tap inline-flex items-center gap-2 rounded-[var(--radius-control)] bg-success px-5 text-sm font-bold text-white transition-colors hover:bg-success/85"
                       >
-                        <span aria-hidden="true">📞</span> {t("call")}{" "}
-                        {item.incharge_phone}
+                        {t("call")} {item.incharge_phone}
                       </a>
                     ) : (
-                      <span className="text-xs text-zinc-400 italic">
+                      <span className="text-xs text-ink-3 italic">
                         {t("noPhone")}
                       </span>
                     )}

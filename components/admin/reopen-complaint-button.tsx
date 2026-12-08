@@ -49,7 +49,7 @@ export function ReopenComplaintButton({
   }
 
   return (
-    <section aria-labelledby="sa-actions-heading" className="card space-y-4 p-5">
+    <section aria-labelledby="sa-actions-heading" className="card-flat space-y-4 p-5">
       <h2 id="sa-actions-heading" className="text-base font-semibold text-foreground">
         {t("actions")}
       </h2>

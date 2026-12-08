@@ -8,7 +8,7 @@ import { hydrateSupabaseComplaintDetail } from "@/lib/complaint-detail";
 import type { ComplaintStatus } from "@/lib/constants";
 import type { ActionResult } from "@/lib/actions";
 import type { StaffSession } from "@/lib/types";
-import type { ComplaintDetail } from "@/lib/admin-actions";
+import type { ComplaintDetail, CategoryCount } from "@/lib/admin-actions";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -22,6 +22,7 @@ export interface ZonalStats {
   rejectedCount: number;
   overdueCount: number;
   resolvedToday: number;
+  byCategory: CategoryCount[];
 }
 
 export interface ZonalComplaintListItem {
@@ -92,11 +93,17 @@ function emptyStats(): ZonalStats {
     rejectedCount: 0,
     overdueCount: 0,
     resolvedToday: 0,
+    byCategory: [],
   };
 }
 
 function summarize(
-  rows: Array<{ status: string; due_at: string; resolved_at: string | null }>
+  rows: Array<{
+    status: string;
+    category?: string | null;
+    due_at: string;
+    resolved_at: string | null;
+  }>
 ): ZonalStats {
   const now = new Date().toISOString();
   const todayStart = new Date();
@@ -104,6 +111,7 @@ function summarize(
 
   const stats = emptyStats();
   stats.total = rows.length;
+  const categoryCounts = new Map<string, number>();
 
   for (const row of rows) {
     switch (row.status) {
@@ -135,7 +143,14 @@ function summarize(
     ) {
       stats.resolvedToday++;
     }
+    if (row.category) {
+      categoryCounts.set(row.category, (categoryCounts.get(row.category) ?? 0) + 1);
+    }
   }
+
+  stats.byCategory = [...categoryCounts.entries()]
+    .map(([category, count]) => ({ category, count }))
+    .sort((a, b) => b.count - a.count);
 
   return stats;
 }
@@ -166,7 +181,7 @@ export async function getZoneDashboardStats(): Promise<ActionResult<ZonalStats>>
 
   const { data, error } = await supabase
     .from("complaints")
-    .select("status, due_at, resolved_at")
+    .select("status, category, due_at, resolved_at")
     .in("ward_id", wardIds)
     .is("archived_at", null)
     .eq("is_spam", false);

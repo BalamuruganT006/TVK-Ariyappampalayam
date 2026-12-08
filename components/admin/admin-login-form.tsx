@@ -144,11 +144,11 @@ export function AdminLoginForm({
       </Button>
 
       {showSuperAdminLink && (
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="text-center text-sm text-ink-2">
           {t("superAdminLink.prefix")}
           <Link
             href="/superadmin/login"
-            className="font-medium text-accent hover:underline"
+            className="font-semibold text-primary hover:underline"
           >
             {t("superAdminLink.label")}
           </Link>

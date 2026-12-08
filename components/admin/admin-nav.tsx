@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { AdminNavLinks } from "./admin-nav-links";
 import { SignOutButton } from "./sign-out-button";
 
 interface AdminNavProps {
@@ -73,58 +74,47 @@ export async function AdminNav({
     await buildNavContent(locale, role);
 
   return (
-    <header className="bg-primary text-white shadow-sm">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
-        {/* Brand mark */}
-        <Link
-          href={`/${locale}/`}
-          aria-label={publicSiteLabel}
-          className="flex shrink-0 items-center gap-2"
-        >
-          <span className="inline-flex h-8 w-12 items-center justify-center rounded bg-primary-dark font-bold tracking-wider text-accent text-sm">
-            TVK
-          </span>
-        </Link>
-
-        {/* Ward name badge */}
-        {wardName && (
-          <span className="shrink-0 rounded-full bg-white/15 px-3 py-0.5 text-xs font-semibold text-white/90">
-            {wardName}
-          </span>
-        )}
-
-        {/* Nav links */}
-        <nav
-          aria-label={navLabel}
-          className="flex flex-1 flex-wrap items-center gap-0.5"
-        >
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="min-tap inline-flex items-center rounded-lg px-3 text-sm font-semibold text-white/85 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-
-        {/* Right side: public link, user, sign out */}
-        <div className="flex shrink-0 items-center gap-1">
+    <header className="sticky top-0 z-30 border-b border-primary-dark/50 bg-primary text-white shadow-[0_1px_0_rgba(255,255,255,0.08)]">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex min-h-14 items-center gap-2">
           <Link
             href={`/${locale}/`}
-            className="min-tap inline-flex items-center rounded-lg px-3 text-sm text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+            aria-label={publicSiteLabel}
+            className="flex shrink-0 items-center gap-2 rounded-[var(--radius-control)]"
           >
-            ↗ {publicSiteLabel}
+            <span className="grid h-8 w-12 place-items-center rounded-[var(--radius-control)] bg-primary-dark text-sm font-bold tracking-wider text-accent">
+              TVK
+            </span>
           </Link>
-          <span
-            className="hidden max-w-[12rem] truncate px-2 text-sm text-white/70 sm:block"
-            title={userName}
-          >
-            {userName}
-          </span>
-          <SignOutButton locale={locale} role={role} label={signOutLabel} />
+
+          {wardName && (
+            <span
+              className="min-w-0 flex-1 truncate text-sm font-semibold text-white/85"
+              title={wardName}
+            >
+              {wardName}
+            </span>
+          )}
+
+          <div className="ml-auto flex shrink-0 items-center gap-1">
+            <Link
+              href={`/${locale}/`}
+              className="min-tap hidden items-center gap-1 rounded-[var(--radius-control)] px-3 text-sm text-white/75 transition-colors hover:bg-white/10 hover:text-white sm:inline-flex"
+            >
+              {publicSiteLabel}
+              <span aria-hidden="true">↗</span>
+            </Link>
+            <span
+              className="hidden max-w-[12rem] truncate px-2 text-sm text-white/70 lg:block"
+              title={userName}
+            >
+              {userName}
+            </span>
+            <SignOutButton locale={locale} role={role} label={signOutLabel} />
+          </div>
         </div>
+
+        <AdminNavLinks links={links} ariaLabel={navLabel} />
       </div>
     </header>
   );

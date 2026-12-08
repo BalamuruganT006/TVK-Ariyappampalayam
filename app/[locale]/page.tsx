@@ -10,7 +10,7 @@ export default async function HomePage() {
       <section className="relative isolate w-full overflow-hidden bg-primary-dark sm:aspect-[2000/753]">
         <Image
           src="/hero.png"
-          alt="Hero banner"
+          alt=""
           width={2000}
           height={753}
           sizes="100vw"
@@ -19,7 +19,7 @@ export default async function HomePage() {
         />
         <div className="relative z-10 flex items-center justify-center bg-primary-dark p-4 sm:absolute sm:inset-0 sm:bg-primary-dark/65 sm:p-8">
           <div className="mx-auto max-w-5xl px-4 py-16 text-center sm:rounded-2xl sm:bg-primary-dark/85 sm:px-10 sm:py-8 sm:shadow-2xl">
-            <span className="text-sm font-bold tracking-widest text-accent">
+            <span className="text-sm font-bold tracking-widest text-accent-bright">
               {t("eyebrow")}
             </span>
             <h1 className="mt-4 max-w-2xl text-3xl font-bold leading-tight text-background sm:text-5xl">
@@ -32,13 +32,13 @@ export default async function HomePage() {
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <Link
                 href="/file"
-                className="min-tap inline-flex items-center justify-center rounded-lg bg-accent px-6 text-lg font-bold text-primary-dark transition-colors hover:bg-accent/85"
+                className="min-tap inline-flex min-h-12 items-center justify-center rounded-[var(--radius-control)] bg-accent px-6 py-2.5 text-lg font-bold text-primary-dark transition-colors hover:bg-accent/85"
               >
                 {t("fileCta")}
               </Link>
               <Link
                 href="/track"
-                className="min-tap inline-flex items-center justify-center rounded-lg border border-background/40 px-6 text-lg font-semibold text-background transition-colors hover:bg-primary-dark/40"
+                className="min-tap inline-flex min-h-12 items-center justify-center rounded-[var(--radius-control)] border border-background/40 px-6 py-2.5 text-lg font-semibold text-background transition-colors hover:border-background/70 hover:bg-background/10"
               >
                 {t("trackCta")}
               </Link>
@@ -67,7 +67,7 @@ export default async function HomePage() {
               <h3 className="mt-4 text-lg font-bold text-foreground">
                 {step.title}
               </h3>
-              <p className="mt-1 text-sm text-zinc-600">{step.desc}</p>
+              <p className="mt-1 text-sm text-ink-2">{step.desc}</p>
             </div>
           ))}
         </div>

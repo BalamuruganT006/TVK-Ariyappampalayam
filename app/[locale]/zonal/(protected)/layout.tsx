@@ -50,7 +50,7 @@ export default async function ZonalProtectedLayout({
         wardName={name}
         role="zonal_admin"
       />
-      <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
+      <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-12 sm:px-6 lg:px-8">
         {children}
       </div>
     </div>

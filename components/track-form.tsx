@@ -182,7 +182,7 @@ export function TrackForm() {
         <div
           role="group"
           aria-label={t("modeLabel")}
-          className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-bg p-1"
+          className="grid grid-cols-2 gap-1 rounded-[var(--radius-control)] border border-line bg-bg p-1"
         >
           {(["ticket", "phone"] as Mode[]).map((m) => {
             const active = mode === m;
@@ -192,7 +192,7 @@ export function TrackForm() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => switchMode(m)}
-                className={`min-tap rounded-lg px-3 py-2 text-sm font-semibold transition-[background-color,color,box-shadow] duration-[var(--dur)] ease-[var(--ease)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                className={`min-tap rounded-[calc(var(--radius-control)-2px)] px-3 py-2 text-sm font-semibold transition-[background-color,color,box-shadow] duration-[var(--dur)] ease-[var(--ease)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                   active
                     ? "bg-surface text-primary shadow-sm ring-1 ring-line"
                     : "text-ink-2 hover:bg-surface/70 hover:text-foreground"
@@ -238,7 +238,7 @@ export function TrackForm() {
               hint={t("phoneHint")}
               error={fieldError}
             >
-              <div className="flex min-h-[44px] overflow-hidden rounded-lg border border-line bg-surface transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
+              <div className="flex min-h-12 overflow-hidden rounded-[var(--radius-control)] border border-line bg-surface transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
                 <span className="flex w-16 shrink-0 items-center justify-center border-r border-line bg-bg text-sm font-semibold text-ink-2">
                   +91
                 </span>
@@ -557,7 +557,7 @@ function ResultCard({
                       >
                         {step.label}
                         {state === "current" && (
-                          <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+                          <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-primary">
                             {t("current")}
                           </span>
                         )}
@@ -610,7 +610,7 @@ function ResultCard({
                       {tAction(update.action)}
                     </p>
                     {index === 0 && (
-                      <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+                      <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-primary">
                         {t("latest")}
                       </span>
                     )}

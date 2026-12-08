@@ -22,7 +22,7 @@ export default async function FilePage({
       <h1 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
         {t("title")}
       </h1>
-      <p className="mt-1 text-sm text-zinc-600">{t("subtitle")}</p>
+      <p className="mt-1 text-sm text-ink-2">{t("subtitle")}</p>
 
       <ComplaintForm wards={wards} configured={hasServiceRole()} />
     </div>
