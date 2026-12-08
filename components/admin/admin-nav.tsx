@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { AdminLanguageSwitcher } from "./admin-language-switcher";
 import { AdminNavLinks } from "./admin-nav-links";
 import { SignOutButton } from "./sign-out-button";
 
@@ -97,6 +98,7 @@ export async function AdminNav({
           )}
 
           <div className="ml-auto flex shrink-0 items-center gap-1">
+            <AdminLanguageSwitcher locale={locale} />
             <Link
               href={`/${locale}/`}
               className="min-tap hidden items-center gap-1 rounded-[var(--radius-control)] px-3 text-sm text-white/75 transition-colors hover:bg-white/10 hover:text-white sm:inline-flex"

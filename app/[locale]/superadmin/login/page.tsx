@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
+import { AdminLanguageSwitcher } from "@/components/admin/admin-language-switcher";
 import { SuperAdminLoginForm } from "@/components/admin/superadmin-login-form";
 import { ComplaintRealtime } from "@/components/complaint-realtime";
 import { getWards } from "@/lib/wards";
@@ -34,8 +35,11 @@ export default async function SuperAdminLoginPage({
   ]);
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-bg px-4 py-12">
+    <div className="relative flex min-h-dvh items-center justify-center bg-bg px-4 py-12">
       <ComplaintRealtime scope="wards" />
+      <div className="absolute right-4 top-4">
+        <AdminLanguageSwitcher locale={locale} variant="page" />
+      </div>
       <div className="w-full max-w-md">
         {/* Card */}
         <div className="card-flat overflow-hidden">
