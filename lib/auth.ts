@@ -7,6 +7,13 @@ import {
   supabaseServiceKey,
   supabaseUrl,
 } from "@/lib/config";
+import {
+  clientIp,
+  consumeRateLimit,
+  RATE_LIMITS,
+  rateLimitKey,
+} from "@/lib/rate-limit";
+import { staffLoginSchema } from "@/lib/validation";
 import { createClient } from "@/lib/supabase/server";
 import type { StaffSession } from "@/lib/types";
 import type { StaffRole } from "@/lib/constants";
@@ -50,7 +57,7 @@ export async function requireStaff(
 
 export type SignInResult =
   | { ok: true; role: StaffRole }
-  | { ok: false; error: "invalidCredentials" | "notStaff" };
+  | { ok: false; error: "invalidCredentials" | "notStaff" | "rateLimited" };
 
 export async function signInStaff(
   email: string,
@@ -58,8 +65,31 @@ export async function signInStaff(
 ): Promise<SignInResult> {
   if (!hasServerSupabase()) return { ok: false, error: "invalidCredentials" };
 
+  const parsed = staffLoginSchema.safeParse({ email, password });
+  if (!parsed.success) {
+    return { ok: false, error: "invalidCredentials" };
+  }
+
+  const ip = await clientIp();
+  const ipLimit = await consumeRateLimit(
+    rateLimitKey("login-ip", ip),
+    RATE_LIMITS.loginIp
+  );
+  if (ipLimit === "limited") return { ok: false, error: "rateLimited" };
+  if (ipLimit === "error") return { ok: false, error: "invalidCredentials" };
+
+  const emailLimit = await consumeRateLimit(
+    rateLimitKey("login-email", parsed.data.email),
+    RATE_LIMITS.loginEmail
+  );
+  if (emailLimit === "limited") return { ok: false, error: "rateLimited" };
+  if (emailLimit === "error") return { ok: false, error: "invalidCredentials" };
+
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({
+    email: parsed.data.email,
+    password: parsed.data.password,
+  });
   if (error) return { ok: false, error: "invalidCredentials" };
 
   const session = await getStaffSession();

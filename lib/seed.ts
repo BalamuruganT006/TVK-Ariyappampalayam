@@ -333,11 +333,5 @@ export function getSeedWardOptions(locale: "ta" | "en") {
       zone_id: ward.zone_key != null ? seedZoneId(ward.zone_key) : null,
       incharge_name:
         locale === "ta" ? ward.secretary_name_ta : ward.secretary_name_en,
-      incharge_phone: ward.secretary_phone,
-      secretary2_name:
-        locale === "ta"
-          ? (ward.secretary2_name_ta ?? null)
-          : (ward.secretary2_name_en ?? null),
-      secretary2_phone: ward.secretary2_phone ?? null,
     }));
 }

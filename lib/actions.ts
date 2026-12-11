@@ -277,7 +277,9 @@ function mapFileComplaintError(message: string, description: string): string {
 }
 
 async function verifyTurnstile(token: string | undefined): Promise<boolean> {
-  if (!hasTurnstile()) return true;
+  if (!hasTurnstile()) {
+    return process.env.NODE_ENV !== "production";
+  }
   if (!token) return false;
 
   try {
