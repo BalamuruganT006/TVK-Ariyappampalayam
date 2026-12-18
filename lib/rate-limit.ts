@@ -8,6 +8,8 @@ export const RATE_LIMITS = {
   submitPhone: { limit: 3, windowSeconds: 24 * 60 * 60 },
   submitIp: { limit: 10, windowSeconds: 60 * 60 },
   trackIp: { limit: 30, windowSeconds: 10 * 60 },
+  loginIp: { limit: 20, windowSeconds: 15 * 60 },
+  loginEmail: { limit: 10, windowSeconds: 15 * 60 },
 } as const;
 
 export type RateLimitResult = "allowed" | "limited" | "error";

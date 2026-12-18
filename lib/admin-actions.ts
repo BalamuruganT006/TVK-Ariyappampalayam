@@ -86,7 +86,12 @@ export async function adminSignIn(
   if (!result.ok) {
     return {
       ok: false,
-      error: result.error === "notStaff" ? "unauthorized" : "invalidCredentials",
+      error:
+        result.error === "notStaff"
+          ? "unauthorized"
+          : result.error === "rateLimited"
+            ? "rateLimited"
+            : "invalidCredentials",
     };
   }
   return { ok: true, data: { role: result.role, homePath: staffHomePath(result.role) } };

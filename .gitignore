@@ -32,6 +32,7 @@ yarn-error.log*
 dev*.log
 
 # local artifacts
+/README.md
 /screenshots/
 /hero.png
 /skills-lock.json

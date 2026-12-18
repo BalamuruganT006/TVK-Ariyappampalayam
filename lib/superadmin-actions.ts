@@ -128,7 +128,12 @@ export async function superAdminSignIn(
   if (!result.ok) {
     return {
       ok: false,
-      error: result.error === "notStaff" ? "unauthorized" : "invalidCredentials",
+      error:
+        result.error === "notStaff"
+          ? "unauthorized"
+          : result.error === "rateLimited"
+            ? "rateLimited"
+            : "invalidCredentials",
     };
   }
   if (result.role !== "super_admin") {
@@ -379,6 +384,10 @@ export async function reopenComplaint(
   complaintId: string,
   note: string
 ): Promise<ActionResult<void>> {
+  if (typeof complaintId !== "string" || !complaintId.trim()) {
+    return { ok: false, error: "error" };
+  }
+  const safeNote = typeof note === "string" ? note.trim().slice(0, 1000) : "";
   const ctx = await requireSuperAdmin();
   if (!ctx) return { ok: false, error: "unauthorized" };
   const { supabase, admin } = ctx;
@@ -395,7 +404,7 @@ export async function reopenComplaint(
     complaint_id: complaintId,
     actor_id: admin.id,
     action: "reopened",
-    note: note.trim() || "Reopened by super admin",
+    note: safeNote || "Reopened by super admin",
   });
   if (timelineErr) return { ok: false, error: "error" };
 
@@ -908,6 +917,12 @@ export async function promoteToSuperAdmin(
 
 // ─── CSV export ───────────────────────────────────────────────────────────────
 
+function safeCsvCell(value: string | number | null | undefined): string {
+  const raw = String(value ?? "");
+  const normalized = /^[=+\-@\t\r\n]/.test(raw) ? `'${raw}` : raw;
+  return `"${normalized.replace(/"/g, '""')}"`;
+}
+
 export async function exportComplaintsCsv(filters?: {
   wardId?: string;
   status?: ComplaintStatus;
@@ -928,7 +943,7 @@ export async function exportComplaintsCsv(filters?: {
   ];
 
   const toCsvLine = (cells: Array<string | number | null | undefined>) =>
-    cells.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",");
+    cells.map((v) => safeCsvCell(v)).join(",");
 
   const ctx = await requireSuperAdmin();
   if (!ctx) return { ok: false, error: "unauthorized" };

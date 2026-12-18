@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -59,7 +59,9 @@ export function SuperAdminLoginForm({
         const message =
           result.error === "unauthorized"
             ? t("unauthorizedError")
-            : t("error");
+            : result.error === "rateLimited"
+              ? t("rateLimited")
+              : t("error");
         setError(message);
         toast.error(message);
         return;
@@ -127,7 +129,7 @@ export function SuperAdminLoginForm({
           required
           aria-invalid={!!fieldErrors.password}
           disabled={busy}
-          placeholder="••••••••"
+          placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
         />
       </Field>
 
@@ -142,3 +144,4 @@ export function SuperAdminLoginForm({
     </form>
   );
 }
+
