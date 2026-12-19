@@ -6,7 +6,6 @@ import { useRouter } from "@/i18n/navigation";
 import imageCompression from "browser-image-compression";
 import { toast } from "sonner";
 import { submitComplaint } from "@/lib/actions";
-import { turnstileSiteKey } from "@/lib/config";
 import {
   actionErrorKey,
   normalizeIndianPhone,
@@ -22,7 +21,6 @@ import {
 import type { WardOption } from "@/lib/wards";
 import { Alert } from "@/components/alert";
 import { Button, Field, Select, TextArea, TextInput } from "@/components/ui";
-import { Turnstile } from "@/components/turnstile";
 import {
   CameraIcon,
   CheckCircleIcon,
@@ -108,13 +106,10 @@ export function ComplaintForm({
   const [draftRestored, setDraftRestored] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [copied, setCopied] = useState(false);
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
-  const [turnstileReset, setTurnstileReset] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const submitGuard = useRef(false);
   const draftLoaded = useRef(false);
   const [draftReady, setDraftReady] = useState(false);
-  const siteKey = turnstileSiteKey();
 
   const errKey = useCallback(
     (key: string) => {
@@ -400,11 +395,6 @@ export function ComplaintForm({
       return;
     }
 
-    if (siteKey && !turnstileToken) {
-      setErrors((prev) => ({ ...prev, form: errKey("captchaFailed") }));
-      return;
-    }
-
     submitGuard.current = true;
     setBusy(true);
     setSubmitPhase("validating");
@@ -423,7 +413,6 @@ export function ComplaintForm({
       formData.set("lat", latLng ? String(latLng.lat) : "");
       formData.set("lng", latLng ? String(latLng.lng) : "");
       formData.set("address_text", "");
-      if (turnstileToken) formData.set("turnstileToken", turnstileToken);
       photos.forEach((photo, index) => {
         formData.append(
           "photos",
@@ -445,8 +434,6 @@ export function ComplaintForm({
           ...prev,
           form: errKey(actionErrorKey(res.error)),
         }));
-        setTurnstileToken(null);
-        setTurnstileReset((n) => n + 1);
         return;
       }
 
@@ -462,8 +449,6 @@ export function ComplaintForm({
         ...prev,
         form: errKey(safeActionError(err)),
       }));
-      setTurnstileToken(null);
-      setTurnstileReset((n) => n + 1);
     } finally {
       submitGuard.current = false;
       setBusy(false);
@@ -496,8 +481,6 @@ export function ComplaintForm({
     setLatLng(null);
     setErrors({});
     setTouched({});
-    setTurnstileToken(null);
-    setTurnstileReset((n) => n + 1);
     window.localStorage.removeItem(DRAFT_KEY);
     setPhotos((prev) => {
       prev.forEach((p) => URL.revokeObjectURL(p.previewUrl));
@@ -864,14 +847,6 @@ export function ComplaintForm({
           </p>
         )}
       </div>
-
-      {siteKey && (
-        <Turnstile
-          siteKey={siteKey}
-          onToken={setTurnstileToken}
-          resetKey={turnstileReset}
-        />
-      )}
 
       <div className="space-y-3">
         <Button

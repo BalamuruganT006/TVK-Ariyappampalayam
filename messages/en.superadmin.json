@@ -1,1 +1,8 @@
-{}
+{
+  "superAdmin": {
+    "login": {
+      "rateLimited": "Too many login attempts. Please try again in 15 minutes.",
+      "serviceUnavailable": "Login service is temporarily unavailable. Please try again later."
+    }
+  }
+}

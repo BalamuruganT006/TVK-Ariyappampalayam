@@ -10,11 +10,7 @@ import {
 } from "@/lib/validation";
 import { MAX_PHOTOS } from "@/lib/constants";
 import { validatePhotoFile } from "@/lib/stability";
-import {
-  hasServiceRole,
-  hasTurnstile,
-  turnstileSecretKey,
-} from "@/lib/config";
+import { hasServiceRole } from "@/lib/config";
 import { notifyWardAdminOfNewComplaint } from "@/lib/notify";
 import { getSignedPhotoUrl, ISSUE_PHOTO_BUCKET } from "@/lib/storage";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -98,10 +94,6 @@ export async function submitComplaint(
   }
   if (parsed.data.lat === null !== (parsed.data.lng === null)) {
     return { ok: false, error: "locationPartial" };
-  }
-
-  if (!(await verifyTurnstile(field(formData, "turnstileToken")))) {
-    return { ok: false, error: "captchaFailed" };
   }
 
   if (!hasServiceRole()) {
@@ -274,30 +266,4 @@ function mapFileComplaintError(message: string, description: string): string {
       : "descriptionTooShort";
   }
   return "error";
-}
-
-async function verifyTurnstile(token: string | undefined): Promise<boolean> {
-  if (!hasTurnstile()) {
-    return process.env.NODE_ENV !== "production";
-  }
-  if (!token) return false;
-
-  try {
-    const response = await fetch(
-      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-      {
-        method: "POST",
-        body: new URLSearchParams({
-          secret: turnstileSecretKey(),
-          response: token,
-        }),
-        cache: "no-store",
-      }
-    );
-    if (!response.ok) return false;
-    const result = (await response.json()) as { success?: boolean };
-    return result.success === true;
-  } catch {
-    return false;
-  }
 }

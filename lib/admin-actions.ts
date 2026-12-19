@@ -91,6 +91,8 @@ export async function adminSignIn(
           ? "unauthorized"
           : result.error === "rateLimited"
             ? "rateLimited"
+            : result.error === "serviceUnavailable"
+              ? "serviceUnavailable"
             : "invalidCredentials",
     };
   }

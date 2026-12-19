@@ -61,7 +61,14 @@ export function AdminLoginForm({
     try {
       const result = await adminSignIn(email.trim(), password);
       if (!result.ok) {
-        const message = t("error");
+        const message =
+          result.error === "unauthorized"
+            ? t("unauthorizedError")
+            : result.error === "rateLimited"
+              ? t("rateLimited")
+              : result.error === "serviceUnavailable"
+                ? t("serviceUnavailable")
+                : t("error");
         setError(message);
         toast.error(message);
         return;
@@ -72,7 +79,7 @@ export function AdminLoginForm({
       router.push(`/${locale}${result.data.homePath}`);
       router.refresh();
     } catch {
-      const message = t("error");
+      const message = t("serviceUnavailable");
       setError(message);
       toast.error(message);
     } finally {
