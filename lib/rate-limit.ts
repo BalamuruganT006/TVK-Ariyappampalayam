@@ -39,9 +39,14 @@ export async function consumeRateLimit(
       p_limit: rule.limit,
       p_window_seconds: rule.windowSeconds,
     });
-    if (error) return "error";
+    if (error) {
+      // Codes identify missing migrations/permissions without exposing hashed identifiers.
+      console.error("Rate-limit database check failed:", error.code ?? "unknown");
+      return "error";
+    }
     return data === true ? "allowed" : "limited";
   } catch {
+    console.error("Rate-limit check unavailable: check server credentials and database connectivity.");
     return "error";
   }
 }

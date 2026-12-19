@@ -61,6 +61,8 @@ export function SuperAdminLoginForm({
             ? t("unauthorizedError")
             : result.error === "rateLimited"
               ? t("rateLimited")
+              : result.error === "serviceUnavailable"
+                ? t("serviceUnavailable")
               : t("error");
         setError(message);
         toast.error(message);
@@ -72,8 +74,8 @@ export function SuperAdminLoginForm({
       router.push(`/${locale}/superadmin/dashboard`);
       router.refresh();
     } catch {
-      setError(t("error"));
-      toast.error(t("error"));
+      setError(t("serviceUnavailable"));
+      toast.error(t("serviceUnavailable"));
     } finally {
       setBusy(false);
     }

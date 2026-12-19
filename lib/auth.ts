@@ -57,13 +57,16 @@ export async function requireStaff(
 
 export type SignInResult =
   | { ok: true; role: StaffRole }
-  | { ok: false; error: "invalidCredentials" | "notStaff" | "rateLimited" };
+  | { ok: false; error: "invalidCredentials" | "notStaff" | "rateLimited" | "serviceUnavailable" };
 
 export async function signInStaff(
   email: string,
   password: string
 ): Promise<SignInResult> {
-  if (!hasServerSupabase()) return { ok: false, error: "invalidCredentials" };
+  if (!hasServerSupabase() || !hasServiceRole()) {
+    console.error("Staff login unavailable: Supabase server configuration is incomplete.");
+    return { ok: false, error: "serviceUnavailable" };
+  }
 
   const parsed = staffLoginSchema.safeParse({ email, password });
   if (!parsed.success) {
@@ -76,21 +79,28 @@ export async function signInStaff(
     RATE_LIMITS.loginIp
   );
   if (ipLimit === "limited") return { ok: false, error: "rateLimited" };
-  if (ipLimit === "error") return { ok: false, error: "invalidCredentials" };
+  if (ipLimit === "error") return { ok: false, error: "serviceUnavailable" };
 
   const emailLimit = await consumeRateLimit(
     rateLimitKey("login-email", parsed.data.email),
     RATE_LIMITS.loginEmail
   );
   if (emailLimit === "limited") return { ok: false, error: "rateLimited" };
-  if (emailLimit === "error") return { ok: false, error: "invalidCredentials" };
+  if (emailLimit === "error") return { ok: false, error: "serviceUnavailable" };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
   });
-  if (error) return { ok: false, error: "invalidCredentials" };
+  if (error) {
+    if (error.code === "invalid_credentials") {
+      return { ok: false, error: "invalidCredentials" };
+    }
+    if (error.status === 429) return { ok: false, error: "rateLimited" };
+    console.error("Staff login provider failure:", error.code ?? "unknown", error.status);
+    return { ok: false, error: "serviceUnavailable" };
+  }
 
   const session = await getStaffSession();
   if (!session) {

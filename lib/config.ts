@@ -41,15 +41,6 @@ export const emailProvider = () =>
 export const hasResend = () =>
   emailProvider() === "resend" && Boolean(process.env.RESEND_API_KEY);
 
-export const turnstileSiteKey = () =>
-  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
-
-export const turnstileSecretKey = () =>
-  process.env.TURNSTILE_SECRET_KEY ?? "";
-
-export const hasTurnstile = () =>
-  Boolean(turnstileSiteKey() && turnstileSecretKey());
-
 export function assertConfigured(label: string) {
   if (!hasServerSupabase()) {
     throw new Error(

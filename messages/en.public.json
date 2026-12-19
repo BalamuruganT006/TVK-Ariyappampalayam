@@ -2,7 +2,6 @@
   "file": {
     "errors": {
       "locationPartial": "Could not capture your location completely. Please try again.",
-      "captchaFailed": "Security verification failed. Please try again.",
       "notConfigured": "The complaint service is not set up yet. Please try again later."
     }
   },

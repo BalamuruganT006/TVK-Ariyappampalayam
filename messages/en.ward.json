@@ -1,5 +1,9 @@
 {
   "admin": {
+    "login": {
+      "rateLimited": "Too many login attempts. Please try again in 15 minutes.",
+      "serviceUnavailable": "Login service is temporarily unavailable. Please try again later."
+    },
     "notifications": {
       "title": "New complaints in your ward",
       "open": "View complaint",
